@@ -244,6 +244,7 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 .l-ult{color:#fde68a}.l-est{color:#7dd3fc}.l-ko{color:#86efac}.l-mix{color:#c4b5fd}
 .ahead{color:#34d399;font-weight:700}.behind{color:#fb7185;font-weight:700}.even{color:#fbbf24;font-weight:700}
 .flipped{color:var(--fire);font-weight:700}.same{color:var(--mute)}
+.solo .pvp-only,.solo .pick .opp{display:none!important}
 .tags{display:flex;gap:4px;flex-wrap:wrap}
 .tg{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;color:#08121e;background:var(--p1)}
 .tg.p2{background:var(--p2)}.tg.lock{background:#475569;color:#e2e8f0}
@@ -332,17 +333,17 @@ tr.best td{background:rgba(234,179,8,.1)}
   <section class="roster" aria-label="角色選取">
     <div class="rhead">
       <div class="row">
-        <strong>角色選取</strong>
-        <div class="flipwrap">
+        <strong id="rosterTitle">角色選取</strong>
+        <div class="flipwrap pvp-only">
           <button class="flipsum" id="flipSum" type="button" aria-pressed="false" aria-describedby="flipPop">反轉名單：檢查中</button>
           <div class="pop" id="flipPop" role="tooltip" hidden></div>
         </div>
       </div>
       <div class="row">
-        <button class="btn on" id="pickP1Btn" type="button">設定 P1</button>
+        <button class="btn on pvp-only" id="pickP1Btn" type="button">設定 P1</button>
         <button class="btn" id="pickP2Btn" type="button">設定 P2</button>
         <button class="btn teal" id="randomBtn" type="button">隨機配對</button>
-        <label class="mirror" for="noMirror"><input id="noMirror" type="checkbox"><span>禁止同角</span></label>
+        <label class="mirror pvp-only" for="noMirror"><input id="noMirror" type="checkbox"><span>禁止同角</span></label>
       </div>
     </div>
     <div class="rctl">
@@ -351,9 +352,9 @@ tr.best td{background:rgba(234,179,8,.1)}
         <button class="chip" data-role="heavy" type="button">重砲</button>
         <button class="chip" data-role="control" type="button">控場</button>
         <button class="chip" data-role="armor" type="button">裝甲</button>
-        <button class="chip" id="onlyFlipBtn" type="button" aria-pressed="false">僅看競速反轉<span class="cnt" id="flipCnt">0</span></button>
+        <button class="chip pvp-only" id="onlyFlipBtn" type="button" aria-pressed="false">僅看競速反轉<span class="cnt" id="flipCnt">0</span></button>
       </div>
-      <div class="row" role="group" aria-label="混合擊倒競速假設">
+      <div class="row pvp-only" role="group" aria-label="混合擊倒競速假設">
         <span class="lbl">競速假設：</span>
         <button class="chip on" data-guard="0" type="button">一般</button>
         <button class="chip" data-guard="1" type="button">全程防禦</button>
@@ -617,7 +618,7 @@ function pushLog(msg) { if (!state) return; state.logs.unshift(msg); state.logs 
 const avgOf = k => Math.round(ROSTER.reduce((t, m) => t + m[k], 0) / ROSTER.length);
 const AVG = { id:"avg", name:"平均對手", hp:avgOf("hp"), atk:avgOf("atk"), def:avgOf("def") };
 function rollCpu() {
-  const ids = ROSTER.map(m => m.id).filter(id => !noMirror || id !== p1Select.value);
+  const ids = ROSTER.map(m => m.id).filter(id => id !== p1Select.value);   // 電腦不會和 P1 同一隻
   p2Select.value = ids[Math.floor(Math.random() * ids.length)];
 }
 function units() {
@@ -960,15 +961,17 @@ function cardInner(c, opp) {
         <span class="l-est">普攻：${n} 傷害，純普攻 ${koNorm} 回合擊倒</span>
         <span class="l-ko">純必殺擊倒：需 ${koUlt} 發</span>
         <span class="l-mix">混合擊倒：${mix.capped ? `${MAX_SIM}+ 回合` : `${mix.turns} 回合（普攻 ${mix.normals}＋必殺 ${mix.ults}）`}</span>
-        <span class="${r.cls}">${r.text}</span>
-        <span class="${f.flipped ? "flipped" : "same"}">${f.text}</span>
+        <span class="opp ${r.cls}">${r.text}</span>
+        <span class="opp ${f.flipped ? "flipped" : "same"}">${f.text}</span>
       </span>`;
 }
 function renderRoster() {
   const pve = mode === "pve"; if (pve) pickTarget = 1;
   const p1 = p1Select.value, p2 = pve ? "" : p2Select.value;
   const otherId = pickTarget === 1 ? p2 : p1, opp = pve ? AVG : byId(otherId);
-  $("pickP2Btn").hidden = pve; p2Select.hidden = pve; $("randomBtn").textContent = pve ? "隨機選 P1" : "隨機配對";
+  $("pickP2Btn").hidden = pve; p2Select.hidden = pve;
+  $("pgPick").classList.toggle("solo", pve); $("rosterTitle").textContent = pve ? "選擇你的角色（P1）" : "角色選取";
+  if (pve) { onlyFlipped = false; } $("randomBtn").textContent = pve ? "隨機選 P1" : "隨機配對";
   flipList = ROSTER.filter(c => flipInfo(c, opp).flipped);
   $("flipCnt").textContent = flipList.length;
   const fs = $("flipSum");
@@ -981,7 +984,7 @@ function renderRoster() {
   $("pickP1Btn").classList.toggle("on", pickTarget === 1); $("pickP2Btn").classList.toggle("on", pickTarget === 2);
   $("noMirror").checked = noMirror;
   $("pickHint").textContent = pve
-    ? `單人模式只選你的 P1。電腦的怪獸會在按「開始對戰」時隨機決定；卡片分析以十隻怪獸的平均數值（HP ${AVG.hp}・ATK ${AVG.atk}・DEF ${AVG.def}）估算（${raceGuarded ? "全程防禦" : "一般"}假設）。`
+    ? `單人模式只選你的 P1，電腦的怪獸在按「開始對戰」時隨機決定（不會和你同一隻）。卡片上的傷害以十隻怪獸的平均數值（HP ${AVG.hp}・ATK ${AVG.atk}・DEF ${AVG.def}）估算。`
     : `正在設定 ${pickTarget === 1 ? "P1" : "P2"}，分析對象：${opp.name}（${raceGuarded ? "全程防禦" : "一般"}假設）。選好後按下方「開始對戰」。`;
   const list = ROSTER.filter(c => matchRole(c.role, roleFilter) && (!onlyFlipped || flipList.includes(c)));
   if (!list.length) {
@@ -989,7 +992,7 @@ function renderRoster() {
     return;
   }
   $("rosterGrid").innerHTML = list.map(c => {
-    const locked = noMirror && c.id === otherId;
+    const locked = !pve && noMirror && c.id === otherId;
     const tags = [c.id === p1 ? '<span class="tg">P1</span>' : "", c.id === p2 ? `<span class="tg p2">${mode === "pve" ? "電腦" : "P2"}</span>` : "", locked ? '<span class="tg lock">同角鎖定</span>' : ""].join("");
     return `<button type="button" class="pick${c.id === p1 ? " s1" : ""}${c.id === p2 ? " s2" : ""}${locked ? " locked" : ""}" data-id="${c.id}" ${locked ? 'aria-disabled="true"' : ""}>
       ${cardInner(c, opp)}<span class="lines"><span class="tags">${tags}</span></span></button>`;
