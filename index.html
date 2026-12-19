@@ -48,20 +48,48 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 /* 戰場：夜港背景＋兩隻怪獸 */
 .stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
   background:linear-gradient(#0a1830 0%,#13325a 55%,#1b4a6b 62%,#0c2236 63%,#071420 100%)}
-.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 13%,rgba(254,240,200,.9) 0 18px,rgba(254,240,200,.18) 19px 46px,transparent 47px)}
 .sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.arena{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:14px}
-.fighter{position:relative;background:rgba(11,18,25,.62);border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:12px 14px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.fighter.cur{border-color:var(--p1);box-shadow:0 0 0 1px var(--p1) inset}
-#c2.cur{border-color:var(--p2);box-shadow:0 0 0 1px var(--p2) inset}
-.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.fhead strong{font-size:22px;font-weight:900}
-.side{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;color:#08121e;background:var(--p1);margin-right:6px}
-#c2 .side{background:var(--p2)}
-.role{font-size:13px;color:#93c5fd}
-.portrait{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:6px 0 2px;background:#0b1a2a}
+/* 對戰場：兩隻怪獸在同一個戰場上對峙，上方是格鬥遊戲式的血條 */
+.stage{background:radial-gradient(ellipse 80% 60% at 50% 30%,#1f3550 0%,#0f1d2e 55%,#070d15 100%)}
+.rain{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.35;
+  background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(186,230,253,.35) 14px 15px,transparent 15px 31px);
+  background-size:62px 100%;animation:rain .55s linear infinite}
+@keyframes rain{to{background-position:-26px 140px}}
+.hud{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px 0}
+.hside{min-width:0}
+.hname{display:flex;align-items:baseline;gap:6px;min-width:0}
+.hname strong{font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #000}
+.hside.r .hname{flex-direction:row-reverse}
+.hside.r .bar.hp i,.hside.r .bar.hp b{left:auto;right:0}
+.hside.r .bar.en i{margin-left:auto}
+.hsub{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#cbd5e1;text-shadow:0 1px 0 #000}
+.hside.r .hsub{flex-direction:row-reverse}
+.hmid{text-align:center;padding-top:2px;text-shadow:0 2px 0 #000}
+.hmid b{display:block;font-size:13px;color:#fde68a;letter-spacing:.08em}
+.hmid strong{font-size:24px;font-weight:900}
+.pips{display:flex;gap:4px;justify-content:center;margin-top:2px}
+.pips i{width:10px;height:10px;border-radius:50%;border:2px solid #fde68a;display:block}
+.pips i.on{background:#fde68a;box-shadow:0 0 8px #fde68a}
+.field{position:relative;z-index:2;aspect-ratio:2.2/1;max-height:560px;min-height:220px;margin-top:-6px}
+.field::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14%;pointer-events:none;
+  background:linear-gradient(transparent,rgba(7,13,21,.95))}
+.fighter{position:absolute;bottom:0;width:68%;user-select:none;-webkit-user-select:none;touch-action:manipulation;z-index:1}
+#c1{left:-9%}#c2{right:-9%}
+.fighter.cur{z-index:2}
+.fighter::before{content:"";position:absolute;left:22%;right:22%;bottom:5%;height:9%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.65),transparent 70%)}
+.fighter.cur::before{background:radial-gradient(var(--ring,#38bdf8) 0,transparent 70%);opacity:.55;animation:ring 1s ease-in-out infinite alternate}
+#c2{--ring:#f59e0b}
+@keyframes ring{to{opacity:.95}}
+.side{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;color:#08121e;background:var(--p1);align-self:center}
+#h2 .side{background:var(--p2)}
+.role{font-size:12px;color:#93c5fd;white-space:nowrap}
+.portrait{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
+  -webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 52%,#000 48%,transparent 80%);mask-image:radial-gradient(ellipse 56% 62% at 50% 52%,#000 48%,transparent 80%)}
+#art1,#art2{transition:transform .2s}
+.flip{transform:scaleX(-1)}
+.tip{position:absolute;left:0;right:0;bottom:3%;z-index:3;text-align:center;font-size:13px;color:#e2e8f0;text-shadow:0 1px 2px #000;pointer-events:none}
 .bar{height:14px;background:#263545;border-radius:999px;overflow:hidden;margin:6px 0}
+.hud .bar.hp{height:18px;border:2px solid #0b1219;box-shadow:0 0 0 1px #64748b;margin:4px 0}
 .bar i{display:block;height:100%;background:var(--hp);transition:width .25s}
 .bar.hp{position:relative}
 .bar.hp i,.bar.hp b{position:absolute;left:0;top:0;bottom:0}
@@ -72,30 +100,34 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 .bar.en.full i{animation:enfull .7s ease-in-out infinite alternate}
 @keyframes enfull{from{box-shadow:none;filter:none}to{filter:brightness(1.5);box-shadow:0 0 10px #38bdf8}}
 .bar.en{height:9px}.bar.en i{background:#38bdf8}
-.nums{font-size:14px}
-.tip{font-size:13px;color:#cbd5e1;min-height:20px}
-.fighter.hit{animation:shake .32s}
 .fighter .pwrap{position:relative}
-.fighter.lunge1 .portrait{animation:lunge1 .26s ease-out}
-.fighter.lunge2 .portrait{animation:lunge2 .26s ease-out}
-@keyframes lunge1{45%{transform:translateX(22px) scale(1.05)}}
-@keyframes lunge2{45%{transform:translateX(-22px) scale(1.05)}}
+#c1.hit .pwrap{animation:knock1 .34s ease-out}
+#c2.hit .pwrap{animation:knock2 .34s ease-out}
+@keyframes knock1{25%{transform:translateX(-7%) rotate(-3deg)}55%{transform:translateX(2%)}}
+@keyframes knock2{25%{transform:translateX(7%) rotate(3deg)}55%{transform:translateX(-2%)}}
+.fighter.lunge1 .pwrap{animation:lunge1 .3s ease-out}
+.fighter.lunge2 .pwrap{animation:lunge2 .3s ease-out}
+@keyframes lunge1{45%{transform:translateX(22%) scale(1.08)}}
+@keyframes lunge2{45%{transform:translateX(-22%) scale(1.08)}}
+.fighter.lunge1,.fighter.lunge2{z-index:3}
 .fighter.flash .portrait{animation:flash .22s}
 @keyframes flash{0%{filter:brightness(2.6) saturate(.3)}100%{filter:none}}
-.fighter.down .portrait{filter:grayscale(1) brightness(.5);transform:rotate(-2deg) translateY(3px) scale(.97);transition:filter .6s,transform .6s}
-.shield{position:absolute;inset:4px;border-radius:14px;pointer-events:none;border:3px solid #7dd3fc;box-shadow:0 0 24px #7dd3fc inset,0 0 18px #7dd3fc;animation:shield .45s ease-out forwards}
+.fighter.down .pwrap{filter:grayscale(1) brightness(.45);transform:translateY(10%) rotate(-4deg);transition:filter .7s,transform .7s}
+#c2.down .pwrap{transform:translateY(10%) rotate(4deg)}
+.fighter.down .pwrap::after{display:none}
+.shield{position:absolute;inset:8% 14%;border-radius:50%;pointer-events:none;border:3px solid #7dd3fc;box-shadow:0 0 24px #7dd3fc inset,0 0 18px #7dd3fc;animation:shield .45s ease-out forwards}
 @keyframes shield{0%{transform:scale(.85);opacity:0}40%{opacity:1}100%{transform:scale(1.03);opacity:0}}
 .spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;pointer-events:none;background:var(--c,#fde047);box-shadow:0 0 8px var(--c,#fde047);animation:spark .5s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .stage.quake{animation:quake .3s}
 .stage.quake.big{animation:quake .5s}
 @keyframes quake{15%{transform:translate(-6px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}}
-.stage.dim::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45);pointer-events:none;z-index:2}
-.cut{position:absolute;left:0;right:0;top:36%;z-index:3;padding:14px 18px;text-align:center;pointer-events:none;color:#fff;
+.stage.dim .field{filter:brightness(.55)}
+.cut{position:absolute;left:0;right:0;top:42%;z-index:5;padding:14px 18px;text-align:center;pointer-events:none;color:#fff;
   background:linear-gradient(90deg,transparent,var(--c) 18%,var(--c) 82%,transparent);text-shadow:0 2px 0 #000,0 0 14px #000;animation:cut .62s ease-out forwards}
 .cut b{display:block;font-size:30px;font-weight:900;letter-spacing:.06em}.cut span{font-size:15px;font-weight:700;opacity:.95}
 @keyframes cut{0%{transform:translateX(-30%) skewX(-12deg);opacity:0}20%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateX(12%);opacity:0}}
-.callout{position:absolute;left:50%;top:44%;z-index:4;transform:translate(-50%,-50%);pointer-events:none;font-size:64px;font-weight:900;letter-spacing:.08em;white-space:nowrap;
+.callout{position:absolute;left:50%;top:55%;z-index:6;transform:translate(-50%,-50%);pointer-events:none;font-size:64px;font-weight:900;letter-spacing:.08em;white-space:nowrap;
   color:#fde047;-webkit-text-stroke:2px #7f1d1d;text-shadow:0 6px 0 #000,0 0 26px rgba(250,204,21,.6);animation:callout 1.3s ease-out forwards}
 .callout small{display:block;font-size:22px;letter-spacing:.02em;-webkit-text-stroke:0;color:#fff;text-align:center}
 @keyframes callout{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}18%{transform:translate(-50%,-50%) scale(.92);opacity:1}28%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.05);opacity:0}}
@@ -109,14 +141,14 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 .act{transition:transform .08s}.act:active:not(:disabled){transform:scale(.96)}
 .sfx{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #334e68;background:#132232;color:#93c5fd;cursor:pointer}
 .sfx[aria-pressed="false"]{color:var(--mute)}
-.fighter.guard .portrait{box-shadow:0 0 0 3px #7dd3fc,0 0 18px #7dd3fc}
-.dmg{position:absolute;z-index:3;left:var(--x,50%);top:38%;transform:translate(-50%,0);font-size:32px;font-weight:900;color:#fde047;text-shadow:0 2px 0 #7f1d1d,0 0 12px #000;pointer-events:none;animation:rise .9s forwards}
-.beam{position:absolute;z-index:3;top:44%;height:22px;border-radius:999px;pointer-events:none;opacity:0;filter:blur(1px)}
+.fighter.guard .pwrap::after{content:"";position:absolute;inset:8% 14%;border-radius:50%;pointer-events:none;border:2px solid rgba(125,211,252,.75);box-shadow:0 0 22px #7dd3fc inset,0 0 16px #7dd3fc}
+.dmg{position:absolute;z-index:4;left:var(--x,50%);top:22%;transform:translate(-50%,0);font-size:32px;font-weight:900;color:#fde047;text-shadow:0 2px 0 #7f1d1d,0 0 12px #000;pointer-events:none;animation:rise .9s forwards}
+.beam{position:absolute;z-index:3;top:62%;height:22px;border-radius:999px;pointer-events:none;opacity:0;filter:blur(1px)}
 .beam.go{animation:beam .5s ease-out}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 @keyframes rise{to{transform:translate(-50%,-60px);opacity:0}}
 @keyframes beam{0%{opacity:0;transform:scaleX(0)}25%{opacity:1;transform:scaleX(1)}70%{opacity:1}100%{opacity:0;transform:scaleY(.3)}}
-@media (prefers-reduced-motion:reduce){.fighter.hit,.dmg,.beam.go,.stage.quake,.fighter.lunge1 .portrait,.fighter.lunge2 .portrait,.fighter.flash .portrait,.spark,.cut,.callout,#ultBtn.ready,.bar.hp.low i,.bar.en.full i{animation:none}.dmg,.spark,.cut{opacity:0}.callout{opacity:1}.bar i,.bar b{transition:none}}
+@media (prefers-reduced-motion:reduce){.fighter.hit .pwrap,.dmg,.beam.go,.stage.quake,.fighter.lunge1 .pwrap,.fighter.lunge2 .pwrap,.fighter.flash .portrait,.rain,.fighter.cur::before,.spark,.cut,.callout,#ultBtn.ready,.bar.hp.low i,.bar.en.full i{animation:none}.dmg,.spark,.cut{opacity:0}.callout{opacity:1}.bar i,.bar b{transition:none}}
 @media (max-width:520px){.callout{font-size:40px}.callout small{font-size:16px}.cut b{font-size:22px}.dmg.big{font-size:38px}}
 
 .dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -184,13 +216,13 @@ tr.best td{background:rgba(234,179,8,.1)}
 .box{width:min(720px,100%);max-height:90%;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
 .box textarea{width:100%;min-height:260px;flex:1;background:#080c10;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace}
 @media (max-width:780px){.panels{grid-template-columns:minmax(0,1fr)}.score{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:520px){.arena{gap:8px;padding:8px}.fighter{padding:10px}.fhead strong{font-size:16px}.role{display:none}.nums{font-size:13px}.act{font-size:16px}}
+@media (max-width:520px){.hud{gap:6px;padding:8px 8px 0}.hname strong{font-size:15px}.role{display:none}.hsub{font-size:11px}.hmid strong{font-size:18px}.fighter{width:74%}#c1{left:-14%}#c2{right:-14%}.act{font-size:16px}}
 </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <h1>怪獸對決 BO3<small>三戰兩勝 · 單人對電腦或雙人同機 · 十隻原創巨獸</small></h1>
+    <h1>怪獸對決 BO3<small>三戰兩勝 · 單人對電腦或雙人同機 · 十隻巨獸同場對戰</small></h1>
     <div class="row" role="group" aria-label="對戰模式">
       <button class="btn on" id="pveBtn" type="button">單人 vs 電腦</button>
       <button class="btn" id="pvpBtn" type="button">雙人同機</button>
@@ -233,23 +265,25 @@ tr.best td{background:rgba(234,179,8,.1)}
       </g>
       <g stroke="#7dd3fc" stroke-width="2" opacity=".18"><path d="M0 285 H1000"/><path d="M60 310 H420"/><path d="M560 330 H940"/></g>
     </svg>
-    <div class="arena">
-      <div class="fighter" id="c1">
-        <div class="fhead"><strong><span class="side">P1</span><span id="n1"></span></strong><span class="role" id="r1"></span></div>
-        <div class="pwrap" id="pw1"><div id="art1"></div></div>
-        <div class="nums">HP <span id="hp1Txt"></span> · 能量 <span id="en1Txt"></span></div>
+    <div class="rain" aria-hidden="true"></div>
+    <div class="hud">
+      <div class="hside" id="h1">
+        <div class="hname"><span class="side">P1</span><strong id="n1"></strong><span class="role" id="r1"></span></div>
         <div class="bar hp" id="hpWrap1"><b id="hp1Lag"></b><i id="hp1Bar"></i></div>
         <div class="bar en" id="enWrap1"><i id="en1Bar"></i></div>
-        <div class="tip" id="tip1">長按卡片檢視數值</div>
+        <div class="hsub"><span>HP <span id="hp1Txt"></span></span><span>能量 <span id="en1Txt"></span></span></div>
       </div>
-      <div class="fighter" id="c2">
-        <div class="fhead"><strong><span class="side" id="side2">電腦</span><span id="n2"></span></strong><span class="role" id="r2"></span></div>
-        <div class="pwrap" id="pw2"><div id="art2"></div></div>
-        <div class="nums">HP <span id="hp2Txt"></span> · 能量 <span id="en2Txt"></span></div>
+      <div class="hmid"><b id="hudRound">ROUND 1</b><strong id="hudScore">0 : 0</strong><div class="pips" aria-hidden="true"><i id="pip1a"></i><i id="pip1b"></i><span style="width:8px"></span><i id="pip2a"></i><i id="pip2b"></i></div></div>
+      <div class="hside r" id="h2">
+        <div class="hname"><span class="side" id="side2">電腦</span><strong id="n2"></strong><span class="role" id="r2"></span></div>
         <div class="bar hp" id="hpWrap2"><b id="hp2Lag"></b><i id="hp2Bar"></i></div>
         <div class="bar en" id="enWrap2"><i id="en2Bar"></i></div>
-        <div class="tip" id="tip2">長按卡片檢視數值</div>
+        <div class="hsub"><span>HP <span id="hp2Txt"></span></span><span>能量 <span id="en2Txt"></span></span></div>
       </div>
+    </div>
+    <div class="field">
+      <div class="fighter" id="c1"><div class="pwrap" id="pw1"><div id="art1"></div></div><div class="tip" id="tip1"></div></div>
+      <div class="fighter" id="c2"><div class="pwrap" id="pw2"><div id="art2"></div></div><div class="tip" id="tip2"></div></div>
     </div>
     <div class="beam" id="beam"></div>
   </section>
@@ -333,6 +367,9 @@ const ROSTER = [
   { id:"islandape", name:"島嶼巨猿", role:"蠻力重砲", hp:265, atk:54, def:27, ult:"雷霆巨拳", color:"#fde68a" }
 ];
 const byId = id => ROSTER.find(m => m.id === id) || ROSTER[0];
+/* 圖片裡怪獸面向的方向（l 朝左、r 朝右）：P1 在左邊要面向右，P2 在右邊要面向左 */
+const FACE = { embraspine:"l", ironwyrm:"l", spikeshell:"l", crystalord:"r", galewing:"r" };
+const needFlip = (id, side) => side === 1 ? FACE[id] === "l" : FACE[id] === "r";
 /* 角色圖：卡片用靜態圖，戰場用動態圖（images/<id>.webp、images/<id>-anim.webp） */
 const art = (id, cls) => cls === "portrait"
   ? `<img class="portrait" src="images/${id}-anim.webp" alt="${esc(byId(id).name)}" draggable="false">`
@@ -617,10 +654,14 @@ function renderBattle() {
     const c = $("c" + i); c.classList.toggle("cur", !state.roundOver && !state.seriesOver && state.turn === i); c.classList.toggle("guard", !!u.guard); c.classList.toggle("down", hp <= 0);
     const key = u.id;
     if ((i === 1 ? shown1 : shown2) !== key) { $("art" + i).innerHTML = art(u.id, "portrait"); i === 1 ? shown1 = key : shown2 = key; }
+    $("art" + i).classList.toggle("flip", needFlip(u.id, i));
   };
   setSide(1, state.u1); setSide(2, state.u2);
   $("side2").textContent = mode === "pve" ? "電腦" : "P2";
   $("bo3Score").textContent = `${state.wins1} : ${state.wins2}`; $("roundNum").textContent = state.round;
+  $("hudRound").textContent = state.round === 3 ? "FINAL ROUND" : `ROUND ${state.round}`; $("hudScore").textContent = `${state.wins1} : ${state.wins2}`;
+  $("pip1a").classList.toggle("on", state.wins1 >= 1); $("pip1b").classList.toggle("on", state.wins1 >= 2);
+  $("pip2a").classList.toggle("on", state.wins2 >= 2); $("pip2b").classList.toggle("on", state.wins2 >= 1);
   const rec = records[mode];
   $("streakTxt").textContent = rec.streak > 0 ? `${sideName(rec.side)} ${rec.streak} 連勝` : "無";
   $("bestTxt").textContent = rec.best;
@@ -731,7 +772,7 @@ function clearClick() {
 function longPress(el, get, tip) {
   let t = null;
   el.addEventListener("pointerdown", () => { t = setTimeout(() => { const u = get(); if (u) tip.textContent = `ATK ${u.atk} · DEF ${u.def} · 必殺「${u.ult}」${u.guard ? " · 防禦中" : ""}`; }, 380); });
-  ["pointerup","pointercancel","pointerleave"].forEach(ev => el.addEventListener(ev, () => { clearTimeout(t); tip.textContent = "長按卡片檢視數值"; }));
+  ["pointerup","pointercancel","pointerleave"].forEach(ev => el.addEventListener(ev, () => { clearTimeout(t); tip.textContent = ""; }));
   el.addEventListener("contextmenu", e => e.preventDefault());
 }
 
