@@ -143,7 +143,7 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 .dmg.big{font-size:52px;color:#fb923c;text-shadow:0 3px 0 #450a0a,0 0 18px #f97316}
 .dmg.blk{color:#7dd3fc;text-shadow:0 2px 0 #0c4a6e,0 0 12px #000}
 .dmg.info{color:#bae6fd;font-size:24px}
-#ultBtn.ready{animation:ready .8s ease-in-out infinite alternate}
+#ultBtn.ready,.pad .a-ult.ready{animation:ready .8s ease-in-out infinite alternate}
 @keyframes ready{from{box-shadow:0 0 0 0 rgba(248,113,113,.0)}to{box-shadow:0 0 0 4px #fca5a5,0 0 26px #f87171}}
 .act{transition:transform .08s}.act:active:not(:disabled){transform:scale(.96)}
 .sfx{min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #334e68;background:#132232;color:#93c5fd;cursor:pointer}
@@ -161,8 +161,22 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 .dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .act{min-height:74px;border-radius:16px;border:0;color:#fff;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .act small{font-size:13px;font-weight:500;opacity:.92}
-#atkBtn{background:#2563eb}#defBtn{background:#475569}#ultBtn{background:#dc2626}
+#atkBtn,.a-atk{background:#2563eb}#defBtn,.a-def{background:#475569}#ultBtn,.a-ult{background:#dc2626}
+/* 雙人同機：P1 按鈕在左、P2 在右，各 3 列 1 欄 */
+.dock[hidden],.dock2[hidden]{display:none}
+.dock2{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:12px;align-items:stretch}
+.pad{display:grid;grid-template-rows:auto repeat(3,auto);gap:8px;padding:10px;border-radius:18px;border:2px solid var(--line);background:var(--panel);opacity:.5;transition:opacity .2s,border-color .2s,box-shadow .2s}
+.pad.on{opacity:1;border-color:var(--p1);box-shadow:0 0 0 1px var(--p1) inset,0 0 20px rgba(56,189,248,.3)}
+#pad2.on{border-color:var(--p2);box-shadow:0 0 0 1px var(--p2) inset,0 0 20px rgba(245,158,11,.3)}
+.padh{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;min-width:0}
+.padh strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pad2 .padh{justify-content:flex-end}
+.padh .side{flex:none}#pad2 .padh .side{background:var(--p2)}
+.pad .act{min-height:66px}
+.padmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:13px;font-weight:800;color:var(--mute)}
+.padmid b{font-size:34px;line-height:1;color:var(--p1)}.padmid.p2 b{color:var(--p2)}
 .act:disabled{opacity:.4;cursor:default}
+@media (max-width:520px){.dock2{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.pad{padding:8px;gap:6px}.pad .act{min-height:58px;font-size:16px}.pad .act small{font-size:11px}.padh{font-size:13px}.padmid{font-size:11px}.padmid b{font-size:26px}}
 
 /* 選角 */
 .roster{background:#121b25;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -302,7 +316,23 @@ tr.best td{background:rgba(234,179,8,.1)}
     <div class="beam" id="beam"></div>
   </section>
 
-  <div class="dock">
+  <div class="dock2" id="dock2" hidden>
+    <div class="pad" id="pad1" role="group" aria-label="P1 招式">
+      <div class="padh"><span class="side">P1</span><strong id="padName1"></strong></div>
+      <button class="act a-atk" type="button" data-side="1" data-move="atk">普攻<small>+1 能量</small></button>
+      <button class="act a-def" type="button" data-side="1" data-move="def">防禦<small>減傷 60%</small></button>
+      <button class="act a-ult" type="button" data-side="1" data-move="ult">必殺技<small id="padUlt1"></small></button>
+    </div>
+    <div class="padmid" id="padMid" aria-live="polite"><b id="padArrow">◀</b><span id="padTurn">P1</span></div>
+    <div class="pad" id="pad2" role="group" aria-label="P2 招式">
+      <div class="padh"><strong id="padName2"></strong><span class="side">P2</span></div>
+      <button class="act a-atk" type="button" data-side="2" data-move="atk">普攻<small>+1 能量</small></button>
+      <button class="act a-def" type="button" data-side="2" data-move="def">防禦<small>減傷 60%</small></button>
+      <button class="act a-ult" type="button" data-side="2" data-move="ult">必殺技<small id="padUlt2"></small></button>
+    </div>
+  </div>
+
+  <div class="dock" id="dock1">
     <button class="act" id="atkBtn" type="button">普攻<small>+1 能量</small></button>
     <button class="act" id="defBtn" type="button">防禦<small>減傷 60% · +1 能量</small></button>
     <button class="act" id="ultBtn" type="button">必殺技<small id="ultSub">需 3 能量</small></button>
@@ -367,16 +397,17 @@ tr.best td{background:rgba(234,179,8,.1)}
         <li>選角色：用上方兩個下拉選單（左邊 P1、右邊 P2），或到下方「角色選取」先按<span class="k">「設定 P1」</span>或<span class="k">「設定 P2／電腦」</span>，再點想要的怪獸。按「隨機配對」由系統幫你們抽。<b>換角色會重新開局。</b></li>
         <li>把手機或平板放在兩人中間，<b>輪流出招</b>：每一局都由 P1 先出手，接著換 P2，一人一招輪流。</li>
         <li>看清楚輪到誰：畫面上方的提示列會寫「輪到 P1」或「輪到 P2」，輪到的那隻怪獸腳下會有發光圓圈（P1 藍色、P2 橘色）。</li>
-        <li>下方三個按鈕永遠是<b>「目前輪到的玩家」</b>在用，按完就換對方。出招動畫播完前按鈕會暫時鎖住，不會按錯人。</li>
+        <li>雙人模式的招式按鈕分成左右兩組：<b>左邊是 P1、右邊是 P2</b>，各有普攻、防禦、必殺技三顆。只有輪到的那一組會亮起來可以按，中間的箭頭指向輪到的人。出招動畫播完前按鈕會暫時鎖住。</li>
         <li>一方 HP 歸零就輸掉那一局，按<span class="k">「開始下一局」</span>繼續；先贏兩局的人奪冠。想從頭來，按<span class="k">「重新開局」</span>。</li>
       </ol>
       <h3>三個招式</h3>
       <table>
-        <tr><th>按鈕</th><th>效果</th><th>鍵盤</th></tr>
-        <tr><td>普攻</td><td>造成傷害，自己 +1 能量</td><td><kbd>1</kbd> 或 <kbd>A</kbd></td></tr>
-        <tr><td>防禦</td><td>擋下對手<b>下一次</b>攻擊的 60% 傷害，自己 +1 能量。輪到你再出招時防禦就解除。</td><td><kbd>2</kbd> 或 <kbd>S</kbd></td></tr>
-        <tr><td>必殺技</td><td>需要 3 格能量，傷害約普攻的 2 倍以上，並穿透對手一部分防禦力；用完能量歸零。被防禦時一樣只受 40% 傷害。</td><td><kbd>3</kbd> 或 <kbd>D</kbd></td></tr>
+        <tr><th>按鈕</th><th>效果</th><th>鍵盤（P1／P2）</th></tr>
+        <tr><td>普攻</td><td>造成傷害，自己 +1 能量</td><td><kbd>A</kbd>／<kbd>J</kbd></td></tr>
+        <tr><td>防禦</td><td>擋下對手<b>下一次</b>攻擊的 60% 傷害，自己 +1 能量。輪到你再出招時防禦就解除。</td><td><kbd>S</kbd>／<kbd>K</kbd></td></tr>
+        <tr><td>必殺技</td><td>需要 3 格能量，傷害約普攻的 2 倍以上，並穿透對手一部分防禦力；用完能量歸零。被防禦時一樣只受 40% 傷害。</td><td><kbd>D</kbd>／<kbd>L</kbd></td></tr>
       </table>
+      <p class="note-s">數字鍵 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 一律給目前輪到的玩家使用；單人模式只用 P1 的按鍵。</p>
       <h3>小技巧</h3>
       <ul>
         <li>對手能量滿 3 格時（能量條會發光），先按「防禦」可以把他的必殺技傷害壓到 4 成。</li>
@@ -708,6 +739,8 @@ function act(i, type) {
 }
 function aiPick() { const ai = state.u2; if (ai.en >= 3) return "ult"; if (ai.hp < ai.maxHp * 0.35 && Math.random() < 0.45) return "def"; return "atk"; }
 const after = (x, f) => (x && typeof x.then === "function" ? x.then(f) : later(x, f));
+/* 雙人同機：只有輪到的那一邊按鈕／按鍵有效 */
+function sideInput(side, type) { if (!state || (mode === "pvp" && state.turn !== side)) return; input(type); }
 function input(type) {
   if (!state || busy || state.roundOver || state.seriesOver) return;
   if (mode === "pve" && state.turn !== 1) return;
@@ -768,6 +801,21 @@ function renderBattle() {
   const locked = state.roundOver || state.seriesOver || busy;
   $("atkBtn").disabled = locked; $("defBtn").disabled = locked; $("ultBtn").disabled = locked || me.en < 3;
   $("ultBtn").classList.toggle("ready", !locked && me.en >= 3);
+  const pvp = mode === "pvp";
+  $("dock1").hidden = pvp; $("dock2").hidden = !pvp;
+  if (pvp) {
+    const live = !state.roundOver && !state.seriesOver;
+    for (const i of [1, 2]) {
+      const u = i === 1 ? state.u1 : state.u2, mine = live && state.turn === i, can = mine && !busy;
+      $("pad" + i).classList.toggle("on", mine);
+      $("padName" + i).textContent = u.name; $("padUlt" + i).textContent = `${u.ult}（耗 3）`;
+      $("pad" + i).querySelectorAll(".act").forEach(b => { b.disabled = !can || (b.dataset.move === "ult" && u.en < 3); });
+      $("pad" + i).querySelector(".a-ult").classList.toggle("ready", can && u.en >= 3);
+    }
+    $("padMid").classList.toggle("p2", state.turn === 2);
+    $("padArrow").textContent = !live ? "—" : state.turn === 1 ? "◀" : "▶";
+    $("padTurn").textContent = !live ? "結束" : `輪到 P${state.turn}`;
+  }
 }
 function renderTables() {
   $("statsBody").innerHTML = ranked().map(r => `<tr class="${r.isBest ? "best" : ""}"><td>#${r.rank} ${esc(r.name)}${r.isBest ? '<span class="best-b">最佳</span>' : ""}</td><td>${r.wins}</td><td>${r.played}</td><td>${r.winRateText}</td></tr>`).join("");
@@ -870,6 +918,7 @@ function longPress(el, get, tip) {
 /* ---------- 事件 ---------- */
 $("pveBtn").onclick = () => setMode("pve"); $("pvpBtn").onclick = () => setMode("pvp");
 $("nextBtn").onclick = nextRound; $("resetBtn").onclick = initSeries;
+document.querySelectorAll(".pad .act").forEach(b => { b.onclick = () => sideInput(+b.dataset.side, b.dataset.move); });
 $("atkBtn").onclick = () => input("atk"); $("defBtn").onclick = () => input("def"); $("ultBtn").onclick = () => input("ult");
 $("sfxBtn").onclick = () => { sfxOn = !sfxOn; lsSet(SFX_KEY, sfxOn ? "1" : "0"); renderSfx(); if (sfxOn) SND.tick(); };
 renderSfx();
@@ -903,9 +952,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("exportModal").hidden) { $("exportModal").hidden = true; return; }
   if (e.key === "Escape" && !$("helpModal").hidden) { $("helpModal").hidden = true; $("helpBtn").focus(); return; }
   if (e.target.closest("input,select,textarea") || !$("exportModal").hidden || !$("helpModal").hidden) return;
-  if (e.key === "1" || e.key.toLowerCase() === "a") input("atk");
-  else if (e.key === "2" || e.key.toLowerCase() === "s") input("def");
-  else if (e.key === "3" || e.key.toLowerCase() === "d") input("ult");
+  const k = e.key.toLowerCase(), MOVES = ["atk", "def", "ult"];
+  if (["1", "2", "3"].includes(k)) input(MOVES[+k - 1]);                       // 數字鍵：目前輪到的玩家
+  else if ("asd".includes(k) && k.length === 1) sideInput(1, MOVES["asd".indexOf(k)]);   // P1：A／S／D
+  else if ("jkl".includes(k) && k.length === 1 && mode === "pvp") sideInput(2, MOVES["jkl".indexOf(k)]);   // P2：J／K／L
 });
 $("exportClose").onclick = () => { $("exportModal").hidden = true; };
 $("helpBtn").onclick = () => { $("helpModal").hidden = false; $("helpClose").focus(); };
