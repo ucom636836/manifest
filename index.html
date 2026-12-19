@@ -296,8 +296,7 @@ tr.best td{background:rgba(234,179,8,.1)}
   </header>
 
   <div class="status" aria-live="polite">
-    <div class="row"><span class="pill online" id="netBadge">線上</span><span class="pill cache" id="cacheBadge">快取：檢查中…</span><button class="sfx" id="sfxBtn" type="button" aria-pressed="true">音效・震動：開</button></div>
-    <div class="update" id="updateBanner" hidden><span>偵測到新版本</span><button id="applyUpdateBtn" type="button">立即更新</button></div>
+    <div class="row"><button class="sfx" id="sfxBtn" type="button" aria-pressed="true">音效・震動：開</button></div>
   </div>
 
   <section class="page" id="pgMode" aria-label="選擇對戰模式">
@@ -1159,34 +1158,9 @@ function boot(data) {
 window.claude?.hot?.snapshot?.(snapshot);
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
 
-/* ---------- PWA：網路狀態、快取版本、更新提示 ---------- */
-{
-  const net = $("netBadge"), cache = $("cacheBadge"), banner = $("updateBanner"), upBtn = $("applyUpdateBtn");
-  let waiting = null, reloading = false;
-  const renderNet = () => { const on = navigator.onLine; net.textContent = on ? "線上" : "離線模式"; net.classList.toggle("online", on); net.classList.toggle("offline", !on); };
-  const renderCache = n => { cache.textContent = n ? `快取：${n}` : "快取：未啟用"; };
-  const query = () => {
-    const c = navigator.serviceWorker?.controller; if (!c) return renderCache(null);
-    const ch = new MessageChannel(); ch.port1.onmessage = e => { if (typeof e.data?.cacheName === "string") renderCache(e.data.cacheName); };
-    c.postMessage({ type:"GET_CACHE_NAME" }, [ch.port2]);
-  };
-  const prompt = w => { waiting = w; banner.hidden = false; };
-  addEventListener("online", renderNet); addEventListener("offline", renderNet); renderNet();
-  upBtn.onclick = () => { if (!waiting) return; upBtn.disabled = true; upBtn.textContent = "更新中…"; waiting.postMessage({ type:"SKIP_WAITING" }); };
-  if (!("serviceWorker" in navigator) || location.protocol === "file:") renderCache(null);
-  else {
-    navigator.serviceWorker.addEventListener("message", e => { if (e.data?.type === "CACHE_ACTIVATED") renderCache(e.data.cacheName); });
-    const hadController = !!navigator.serviceWorker.controller;   // 第一次安裝不重新整理，只有更新時才重新載入
-    navigator.serviceWorker.addEventListener("controllerchange", () => { query(); if (reloading || !hadController) return; reloading = true; location.reload(); });
-    (async () => {
-      try {
-        const reg = await navigator.serviceWorker.register("./sw.js"); query();
-        if (reg.waiting && navigator.serviceWorker.controller) prompt(reg.waiting);
-        reg.addEventListener("updatefound", () => { const w = reg.installing; w?.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) prompt(w); }); });
-      } catch (_) { renderCache(null); }
-    })();
-  }
-}
+/* ---------- 不使用離線快取：移除舊版留下的 Service Worker 與快取 ---------- */
+if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+if ("caches" in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
 }
 </script>
 </body>
