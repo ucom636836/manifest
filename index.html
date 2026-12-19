@@ -854,7 +854,7 @@ function goto(p, push = true) {
 function renderPage() {
   document.querySelectorAll("[data-go]").forEach(b => { b.classList.toggle("on", b.dataset.go === page); if (b.dataset.go === "battle") b.disabled = !state; });
   $("pveBtn").classList.toggle("on", mode === "pve"); $("pvpBtn").classList.toggle("on", mode === "pvp");
-  const rec = m => { const r = records[m]; return `最高連勝 ${r.best}${r.streak > 0 ? ` · 目前 ${r.side === 1 ? "P1" : m === "pve" ? "電腦" : "P2"} ${r.streak} 連勝` : ""}`; };
+  const rec = m => { const r = records[m]; return `最高連勝 ${r.best}${r.streak > 0 ? ` · 目前連勝 ${r.side === 1 ? "P1" : m === "pve" ? "電腦" : "P2"}（${r.streak} 連勝）` : ""}`; };
   $("recPve").textContent = rec("pve"); $("recPvp").textContent = rec("pvp");
   const cb = $("continueBtn"), live = state && !state.seriesOver;
   cb.hidden = !live;
@@ -911,7 +911,7 @@ function renderBattle() {
   $("pip1a").classList.toggle("on", state.wins1 >= 1); $("pip1b").classList.toggle("on", state.wins1 >= 2);
   $("pip2a").classList.toggle("on", state.wins2 >= 2); $("pip2b").classList.toggle("on", state.wins2 >= 1);
   const rec = records[mode];
-  $("streakTxt").textContent = rec.streak > 0 ? `${sideName(rec.side)} ${rec.streak} 連勝` : "無";
+  $("streakTxt").textContent = rec.streak > 0 ? `${sideName(rec.side)}（${rec.streak} 連勝）` : "無";
   $("bestTxt").textContent = rec.best;
   const cur = state.turn === 1 ? state.u1 : state.u2;
   $("turnBanner").textContent = state.seriesOver ? `系列賽結束 — ${sideName(state.seriesWinner)} 奪冠（${state.wins1} : ${state.wins2}），按「重新開局」再戰`
