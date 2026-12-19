@@ -87,7 +87,43 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
   -webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 52%,#000 48%,transparent 80%);mask-image:radial-gradient(ellipse 56% 62% at 50% 52%,#000 48%,transparent 80%)}
 #art1,#art2{transition:transform .2s}
 .flip{transform:scaleX(-1)}
-.tip{position:absolute;left:0;right:0;bottom:3%;z-index:3;text-align:center;font-size:13px;color:#e2e8f0;text-shadow:0 1px 2px #000;pointer-events:none}
+.page{display:flex;flex-direction:column;gap:12px}
+.page[hidden]{display:none}
+.steps{align-items:center}
+.step{min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:inherit;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.step b,.ptitle b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2c3e52;color:#fff;font-size:14px}
+.step.on{color:#fff;border-color:#60a5fa;background:#1e3a8a}.step.on b{background:#3b82f6}
+.step:disabled{opacity:.45;cursor:not-allowed}
+.ptitle{margin:4px 0 0;font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptitle b{width:30px;height:30px;background:#2563eb}
+.pmode{font-size:14px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.modecard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:160px;padding:20px;border-radius:18px;border:2px solid #1e40af;background:linear-gradient(135deg,#172554,#0f172a);color:var(--txt);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}
+.modecard.p2c{border-color:#92400e;background:linear-gradient(135deg,#451a03,#0f172a)}
+.modecard:hover,.modecard:focus-visible{transform:translateY(-2px);border-color:#93c5fd}
+.modecard.p2c:hover,.modecard.p2c:focus-visible{border-color:#fcd34d}
+.modecard.on{box-shadow:0 0 0 3px #60a5fa inset}.modecard.p2c.on{box-shadow:0 0 0 3px #f59e0b inset}
+.modecard .mi{font-size:34px;line-height:1}
+.modecard strong{font-size:24px;font-weight:900}
+.modecard small{font-size:14px;color:#cbd5e1}
+.modecard .mrec{margin-top:auto;color:var(--mute);font-size:13px}
+.cont{min-height:52px;font-size:16px}
+.pickbar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 12px;margin:0 -4px;background:rgba(13,19,26,.95);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px)}
+.pickbar .vs{flex:1;text-align:center;font-weight:900;font-size:15px;min-width:0}
+.pickbar .vs .a{color:var(--p1)}.pickbar .vs .b{color:var(--p2)}
+#startBtn{min-height:50px;font-size:17px;font-weight:900;padding:0 18px}
+.bnav{align-items:center}
+.fighter img,.hud{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ccard{position:fixed;top:76px;z-index:60;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 96px);overflow:auto;border-radius:16px;animation:ccIn .16s ease-out}
+.ccard .pick{display:grid;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.6);border-width:2px}
+.ccard.s1 .pick{border-color:var(--p1)}.ccard.s2 .pick{border-color:var(--p2)}
+.ccard .pick{grid-template-columns:96px minmax(0,1fr)}
+.ccard .thumb{width:96px;height:96px}
+.ccard .who{display:block;font-size:12px;font-weight:900;color:var(--mute)}
+.ccard .live{font-weight:700;color:#fde68a}
+.ccard .close-h{grid-column:1/-1;text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
+@keyframes ccIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ccard{animation:none}.modecard{transition:none}}
 .bar{height:14px;background:#263545;border-radius:999px;overflow:hidden;margin:6px 0}
 .hud .bar.hp{height:18px;border:2px solid #0b1219;box-shadow:0 0 0 1px #64748b;margin:4px 0}
 .bar i{display:block;height:100%;background:var(--hp);transition:width .25s}
@@ -250,27 +286,96 @@ tr.best td{background:rgba(234,179,8,.1)}
 <main>
   <header class="top">
     <h1>怪獸對決 BO3<small>三戰兩勝 · 單人對電腦或雙人同機 · 十隻巨獸同場對戰</small></h1>
-    <div class="row" role="group" aria-label="對戰模式">
-      <button class="btn on" id="pveBtn" type="button">單人 vs 電腦</button>
-      <button class="btn" id="pvpBtn" type="button">雙人同機</button>
+    <nav class="row steps" aria-label="遊戲步驟">
+      <button class="step" data-go="mode" type="button"><b>1</b>模式</button>
+      <button class="step" data-go="pick" type="button"><b>2</b>角色</button>
+      <button class="step" data-go="battle" type="button"><b>3</b>對戰</button>
       <button class="btn" id="helpBtn" type="button">操作說明</button>
-    </div>
+    </nav>
   </header>
-
-  <div class="row">
-    <select id="p1Select" aria-label="玩家 1 怪獸"></select>
-    <select id="p2Select" aria-label="玩家 2 或電腦怪獸"></select>
-    <button class="btn teal" id="resetBtn" type="button">重新開局</button>
-    <button class="btn blue" id="exportJsonBtn" type="button">匯出 JSON</button>
-    <button class="btn blue" id="exportCsvBtn" type="button">匯出 CSV</button>
-    <button class="btn warn" id="clearBtn" type="button">清除戰績</button>
-  </div>
 
   <div class="status" aria-live="polite">
     <div class="row"><span class="pill online" id="netBadge">線上</span><span class="pill cache" id="cacheBadge">快取：檢查中…</span><button class="sfx" id="sfxBtn" type="button" aria-pressed="true">音效・震動：開</button></div>
     <div class="update" id="updateBanner" hidden><span>偵測到新版本</span><button id="applyUpdateBtn" type="button">立即更新</button></div>
   </div>
 
+  <section class="page" id="pgMode" aria-label="選擇對戰模式">
+    <h2 class="ptitle"><b>1</b>選擇對戰模式</h2>
+    <div class="modes" role="group" aria-label="對戰模式">
+      <button class="modecard" id="pveBtn" type="button"><span class="mi">🤖</span><strong>單人 vs 電腦</strong><small>你操作 P1，電腦自動出招</small><small class="mrec" id="recPve"></small></button>
+      <button class="modecard p2c" id="pvpBtn" type="button"><span class="mi">👥</span><strong>雙人同機</strong><small>兩人共用一台裝置，左右按鈕輪流出招</small><small class="mrec" id="recPvp"></small></button>
+    </div>
+    <button class="btn amber cont" id="continueBtn" type="button" hidden></button>
+    <div class="panels">
+      <div class="panel">
+        <h3>各怪獸系列賽勝率（依勝率排序）</h3>
+        <div class="scroll"><table><thead><tr><th>排名／怪獸</th><th>勝場</th><th>出戰</th><th>勝率</th></tr></thead><tbody id="statsBody"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <h3>最近 10 場系列賽</h3>
+        <div class="hist" id="historyList"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn blue" id="exportJsonBtn" type="button">匯出 JSON</button>
+      <button class="btn blue" id="exportCsvBtn" type="button">匯出 CSV</button>
+      <button class="btn warn" id="clearBtn" type="button">清除戰績</button>
+    </div>
+  </section>
+
+  <section class="page" id="pgPick" aria-label="選擇角色" hidden>
+    <h2 class="ptitle"><b>2</b>選擇角色<span class="pmode" id="pickMode"></span></h2>
+    <div class="row">
+      <select id="p1Select" aria-label="玩家 1 怪獸"></select>
+      <select id="p2Select" aria-label="玩家 2 或電腦怪獸"></select>
+    </div>
+  <section class="roster" aria-label="角色選取">
+    <div class="rhead">
+      <div class="row">
+        <strong>角色選取</strong>
+        <div class="flipwrap">
+          <button class="flipsum" id="flipSum" type="button" aria-pressed="false" aria-describedby="flipPop">反轉名單：檢查中</button>
+          <div class="pop" id="flipPop" role="tooltip" hidden></div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn on" id="pickP1Btn" type="button">設定 P1</button>
+        <button class="btn" id="pickP2Btn" type="button">設定 P2／電腦</button>
+        <button class="btn teal" id="randomBtn" type="button">隨機配對</button>
+        <label class="mirror" for="noMirror"><input id="noMirror" type="checkbox"><span>禁止同角</span></label>
+      </div>
+    </div>
+    <div class="rctl">
+      <div class="row" role="group" aria-label="依定位篩選怪獸">
+        <button class="chip on" data-role="all" type="button">全部</button>
+        <button class="chip" data-role="heavy" type="button">重砲</button>
+        <button class="chip" data-role="control" type="button">控場</button>
+        <button class="chip" data-role="armor" type="button">裝甲</button>
+        <button class="chip" id="onlyFlipBtn" type="button" aria-pressed="false">僅看競速反轉<span class="cnt" id="flipCnt">0</span></button>
+      </div>
+      <div class="row" role="group" aria-label="混合擊倒競速假設">
+        <span class="lbl">競速假設：</span>
+        <button class="chip on" data-guard="0" type="button">一般</button>
+        <button class="chip" data-guard="1" type="button">全程防禦</button>
+      </div>
+    </div>
+    <p class="note-s" id="pickHint" style="margin:0"></p>
+    <div class="grid" id="rosterGrid"></div>
+  </section>
+    <div class="pickbar">
+      <button class="btn" id="backModeBtn" type="button">← 上一步</button>
+      <span class="vs" id="vsTxt"></span>
+      <button class="btn amber" id="startBtn" type="button">開始對戰 ▶</button>
+    </div>
+  </section>
+
+  <section class="page" id="pgBattle" aria-label="對戰畫面" hidden>
+  <div class="row bnav">
+    <button class="btn" id="toPickBtn" type="button">← 換角色</button>
+    <button class="btn" id="homeBtn" type="button">回首頁</button>
+    <button class="btn teal" id="resetBtn" type="button">重新開局</button>
+    <span class="note-s">長按上方怪獸或名牌可看角色卡片</span>
+  </div>
   <div class="score">
     <div>BO3 比分：<strong id="bo3Score">0 : 0</strong>（第 <span id="roundNum">1</span> 局）</div>
     <div>目前連勝：<strong id="streakTxt">無</strong></div>
@@ -310,8 +415,8 @@ tr.best td{background:rgba(234,179,8,.1)}
       </div>
     </div>
     <div class="field">
-      <div class="fighter" id="c1"><div class="pwrap" id="pw1"><div id="art1"></div></div><div class="tip" id="tip1"></div></div>
-      <div class="fighter" id="c2"><div class="pwrap" id="pw2"><div id="art2"></div></div><div class="tip" id="tip2"></div></div>
+      <div class="fighter" id="c1"><div class="pwrap" id="pw1"><div id="art1"></div></div></div>
+      <div class="fighter" id="c2"><div class="pwrap" id="pw2"><div id="art2"></div></div></div>
     </div>
     <div class="beam" id="beam"></div>
   </section>
@@ -340,52 +445,12 @@ tr.best td{background:rgba(234,179,8,.1)}
 
   <div class="log" id="log" aria-live="polite"></div>
 
-  <section class="roster" aria-label="角色選取">
-    <div class="rhead">
-      <div class="row">
-        <strong>角色選取</strong>
-        <div class="flipwrap">
-          <button class="flipsum" id="flipSum" type="button" aria-pressed="false" aria-describedby="flipPop">反轉名單：檢查中</button>
-          <div class="pop" id="flipPop" role="tooltip" hidden></div>
-        </div>
-      </div>
-      <div class="row">
-        <button class="btn on" id="pickP1Btn" type="button">設定 P1</button>
-        <button class="btn" id="pickP2Btn" type="button">設定 P2／電腦</button>
-        <button class="btn teal" id="randomBtn" type="button">隨機配對</button>
-        <label class="mirror" for="noMirror"><input id="noMirror" type="checkbox"><span>禁止同角</span></label>
-      </div>
-    </div>
-    <div class="rctl">
-      <div class="row" role="group" aria-label="依定位篩選怪獸">
-        <button class="chip on" data-role="all" type="button">全部</button>
-        <button class="chip" data-role="heavy" type="button">重砲</button>
-        <button class="chip" data-role="control" type="button">控場</button>
-        <button class="chip" data-role="armor" type="button">裝甲</button>
-        <button class="chip" id="onlyFlipBtn" type="button" aria-pressed="false">僅看競速反轉<span class="cnt" id="flipCnt">0</span></button>
-      </div>
-      <div class="row" role="group" aria-label="混合擊倒競速假設">
-        <span class="lbl">競速假設：</span>
-        <button class="chip on" data-guard="0" type="button">一般</button>
-        <button class="chip" data-guard="1" type="button">全程防禦</button>
-      </div>
-    </div>
-    <p class="note-s" id="pickHint" style="margin:0"></p>
-    <div class="grid" id="rosterGrid"></div>
-  </section>
 
-  <div class="panels">
-    <div class="panel">
-      <h3>各怪獸系列賽勝率（依勝率排序）</h3>
-      <div class="scroll"><table><thead><tr><th>排名／怪獸</th><th>勝場</th><th>出戰</th><th>勝率</th></tr></thead><tbody id="statsBody"></tbody></table></div>
-    </div>
-    <div class="panel">
-      <h3>最近 10 場系列賽</h3>
-      <div class="hist" id="historyList"></div>
-    </div>
-  </div>
+  </section>
   <p class="note-s">怪獸名稱與數值為原創，角色圖片由使用者提供。</p>
 </main>
+
+<div class="ccard" id="ccard" role="dialog" aria-label="角色卡片" hidden></div>
 
 <div class="modal" id="helpModal" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -393,12 +458,13 @@ tr.best td{background:rgba(234,179,8,.1)}
     <div class="help">
       <h3>雙人同機怎麼玩</h3>
       <ol>
-        <li>按上方的<span class="k">「雙人同機」</span>。比分會歸零，重新開始一場三戰兩勝。</li>
-        <li>選角色：用上方兩個下拉選單（左邊 P1、右邊 P2），或到下方「角色選取」先按<span class="k">「設定 P1」</span>或<span class="k">「設定 P2／電腦」</span>，再點想要的怪獸。按「隨機配對」由系統幫你們抽。<b>換角色會重新開局。</b></li>
+        <li>遊戲分成三頁，上方的 <b>1 模式 → 2 角色 → 3 對戰</b> 可以隨時切換；手機的「返回」也能回上一頁。</li>
+        <li><b>第 1 頁 選擇對戰模式</b>：按<span class="k">「雙人同機」</span>大按鈕，進入選角。這頁也有各怪獸勝率、最近 10 場紀錄和匯出；有未打完的比賽時會出現<span class="k">「繼續上一場」</span>。</li>
+        <li><b>第 2 頁 選擇角色</b>：每隻怪獸都是一張角色卡片，寫著數值、必殺技和擊倒預估。先按<span class="k">「設定 P1」</span>或<span class="k">「設定 P2／電腦」</span>，再點卡片；也可以用上方下拉選單或「隨機配對」。選好按下方<span class="k">「開始對戰 ▶」</span>，比分會歸零重新開始。</li>
         <li>把手機或平板放在兩人中間，<b>輪流出招</b>：每一局都由 P1 先出手，接著換 P2，一人一招輪流。</li>
         <li>看清楚輪到誰：畫面上方的提示列會寫「輪到 P1」或「輪到 P2」，輪到的那隻怪獸腳下會有發光圓圈（P1 藍色、P2 橘色）。</li>
         <li>雙人模式的招式按鈕分成左右兩組：<b>左邊是 P1、右邊是 P2</b>，各有普攻、防禦、必殺技三顆。只有輪到的那一組會亮起來可以按，中間的箭頭指向輪到的人。出招動畫播完前按鈕會暫時鎖住。</li>
-        <li>一方 HP 歸零就輸掉那一局，按<span class="k">「開始下一局」</span>繼續；先贏兩局的人奪冠。想從頭來，按<span class="k">「重新開局」</span>。</li>
+        <li>一方 HP 歸零就輸掉那一局，按<span class="k">「開始下一局」</span>繼續；先贏兩局的人奪冠。想從頭來，按<span class="k">「重新開局」</span>；想換怪獸，按<span class="k">「← 換角色」</span>。</li>
       </ol>
       <h3>三個招式</h3>
       <table>
@@ -412,7 +478,7 @@ tr.best td{background:rgba(234,179,8,.1)}
       <ul>
         <li>對手能量滿 3 格時（能量條會發光），先按「防禦」可以把他的必殺技傷害壓到 4 成。</li>
         <li>對手剛用完必殺、能量歸零時，是放心進攻的好時機。</li>
-        <li>長按怪獸可以查看牠的攻擊、防禦和必殺技名稱。</li>
+        <li>對戰中<b>長按上方的怪獸或名牌</b>，會跳出那隻怪獸的角色卡片（數值、必殺、擊倒預估和本局 HP／能量）；<b>再按一下</b>畫面任何地方就收起，這一下不會誤出招。鍵盤按 Esc 也能收起。</li>
         <li>選角卡片上的「擊倒競速」會預估誰先打倒誰，可以參考後再選角。</li>
         <li>焰脊巨龍對三首金雷龍時，雙方能量都滿再發必殺，會播放一次「必殺對撞」動畫（可按「跳過」）。</li>
       </ul>
@@ -473,7 +539,7 @@ let pickTarget = 1, noMirror = false, roleFilter = "all", raceGuarded = false, o
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
-const snapshot = () => ({ mode, p1:p1Select.value, p2:p2Select.value, records, monsterStats:stats, history, state, prefs:{ pickTarget, noMirror, roleFilter, raceGuarded, onlyFlipped } });
+const snapshot = () => ({ mode, p1:p1Select.value, p2:p2Select.value, records, monsterStats:stats, history, state, prefs:{ pickTarget, noMirror, roleFilter, raceGuarded, onlyFlipped, page } });
 function save() { lsSet(SAVE_KEY, JSON.stringify(snapshot())); }
 
 /* ---------- 戰鬥計算 ---------- */
@@ -554,7 +620,7 @@ function units() {
 function initSeries() {
   resetClear(); busy = false;
   const u = units();
-  state = { ...u, wins1:0, wins2:0, round:1, turn:1, roundOver:false, seriesOver:false, seriesWinner:null,
+  state = { ...u, mode, wins1:0, wins2:0, round:1, turn:1, roundOver:false, seriesOver:false, seriesWinner:null,
     logs:[`${mode === "pve" ? "單人 vs 電腦" : "雙人同機"} BO3 開始：${u.u1.name} VS ${u.u2.name}`] };
   shownHp[1] = shownHp[2] = null; renderAll(); save(); roundIntro();
 }
@@ -760,7 +826,56 @@ function input(type) {
     });
   });
 }
-function setMode(m) { mode = m; $("pveBtn").classList.toggle("on", m === "pve"); $("pvpBtn").classList.toggle("on", m === "pvp"); initSeries(); }
+function setMode(m) { mode = m; goto("pick"); }
+
+/* ---------- 分頁：1 模式 → 2 角色 → 3 對戰 ---------- */
+let page = "mode";
+const PAGES = { mode: "pgMode", pick: "pgPick", battle: "pgBattle" };
+const modeName = m => m === "pve" ? "單人 vs 電腦" : "雙人同機";
+function goto(p, push = true) {
+  if (!PAGES[p]) p = "mode";
+  if (p === "battle" && !state) p = "pick";
+  if (p === "battle" && state.mode) mode = state.mode;
+  const changed = page !== p; page = p;
+  for (const k in PAGES) $(PAGES[k]).hidden = k !== p;
+  hideCard();
+  if (push && location.hash !== "#" + p) { try { window.history.pushState({ page: p }, "", "#" + p); } catch (_) {} }
+  renderAll(); if (changed) window.scrollTo(0, 0); save();
+}
+function renderPage() {
+  document.querySelectorAll("[data-go]").forEach(b => { b.classList.toggle("on", b.dataset.go === page); if (b.dataset.go === "battle") b.disabled = !state; });
+  $("pveBtn").classList.toggle("on", mode === "pve"); $("pvpBtn").classList.toggle("on", mode === "pvp");
+  const rec = m => { const r = records[m]; return `最高連勝 ${r.best}${r.streak > 0 ? ` · 目前 ${r.side === 1 ? "P1" : m === "pve" ? "電腦" : "P2"} ${r.streak} 連勝` : ""}`; };
+  $("recPve").textContent = rec("pve"); $("recPvp").textContent = rec("pvp");
+  const cb = $("continueBtn"), live = state && !state.seriesOver;
+  cb.hidden = !live;
+  if (live) cb.textContent = `▶ 繼續上一場：${modeName(state.mode || mode)} · ${state.u1.name} VS ${state.u2.name}（${state.wins1} : ${state.wins2}，第 ${state.round} 局）`;
+  $("pickMode").textContent = modeName(mode);
+  const a = byId(p1Select.value), b = byId(p2Select.value);
+  $("vsTxt").innerHTML = `<span class="a">P1 ${esc(a.name)}</span> VS <span class="b">${mode === "pve" ? "電腦" : "P2"} ${esc(b.name)}</span>`;
+}
+
+/* ---------- 對戰中長按看角色卡片，再按一下收起 ---------- */
+let cardSide = 0, lpT = null, lpHolding = false, swallowUntil = 0;
+function showCard(i) {
+  if (!state) return;
+  const u = i === 1 ? state.u1 : state.u2, o = i === 1 ? state.u2 : state.u1, c = byId(u.id), opp = byId(o.id);
+  const who = i === 1 ? "P1" : (mode === "pve" ? "電腦" : "P2");
+  const el = $("ccard");
+  el.innerHTML = `<div class="pick ${i === 1 ? "s1" : "s2"}">${cardInner(c, opp)}
+    <span class="lines"><span class="live">本局狀態：HP ${u.hp}/${u.maxHp} · 能量 ${u.en}/3${u.guard ? " · 防禦中" : ""}</span></span>
+    <span class="close-h">再按一下畫面任何地方收起</span></div>`;
+  el.querySelector(".nm").insertAdjacentHTML("afterbegin", `<span class="who">${who} 的角色卡片</span>`);
+  el.className = "ccard s" + i; el.hidden = false; cardSide = i;
+  // 貼在名牌下方、同一側
+  const hud = $("h" + i).getBoundingClientRect(), st = document.querySelector(".stage").getBoundingClientRect();
+  const top = Math.min(Math.max(12, hud.bottom + 8), innerHeight - 160);
+  el.style.top = top + "px"; el.style.maxHeight = (innerHeight - top - 12) + "px";
+  el.style.left = i === 1 ? Math.max(12, st.left + 10) + "px" : "auto";
+  el.style.right = i === 2 ? Math.max(12, innerWidth - st.right + 10) + "px" : "auto";
+  if (typeof buzz === "function") buzz(15);
+}
+function hideCard() { const el = $("ccard"); if (el) el.hidden = true; cardSide = 0; }
 
 /* ---------- 畫面 ---------- */
 function renderLog() { logEl.innerHTML = (state?.logs || []).map(m => `<div>${esc(m)}</div>`).join(""); }
@@ -826,6 +941,21 @@ function renderTables() {
 /* 選角列 */
 const matchRole = (role, k) => k === "all" || (k === "heavy" && role.includes("重砲")) || (k === "control" && role.includes("控場")) || (k === "armor" && role.includes("裝甲"));
 let flipList = [];
+function cardInner(c, opp) {
+  const u = ultDmg(c, opp), ug = ultDmg(c, opp, true), n = normDmg(c, opp);
+  const koUlt = Math.ceil(opp.hp / u), koNorm = Math.ceil(opp.hp / n), mix = simMixed(c, opp, raceGuarded), r = race(c, opp, raceGuarded), f = flipInfo(c, opp);
+  return `${art(c.id, "")}
+      <span class="nm">${esc(c.name)}</span>
+      <span class="meta">${esc(c.role)} · HP ${c.hp} · ATK ${c.atk} · DEF ${c.def}</span>
+      <span class="lines">
+        <span class="l-ult">必殺「${esc(c.ult)}」：${u} 傷害（對方防禦 ${ug}）</span>
+        <span class="l-est">普攻：${n} 傷害，純普攻 ${koNorm} 回合擊倒</span>
+        <span class="l-ko">純必殺擊倒：需 ${koUlt} 發</span>
+        <span class="l-mix">混合擊倒：${mix.capped ? `${MAX_SIM}+ 回合` : `${mix.turns} 回合（普攻 ${mix.normals}＋必殺 ${mix.ults}）`}</span>
+        <span class="${r.cls}">${r.text}</span>
+        <span class="${f.flipped ? "flipped" : "same"}">${f.text}</span>
+      </span>`;
+}
 function renderRoster() {
   const p1 = p1Select.value, p2 = p2Select.value;
   const otherId = pickTarget === 1 ? p2 : p1, opp = byId(otherId);
@@ -840,7 +970,7 @@ function renderRoster() {
   document.querySelectorAll("[data-guard]").forEach(b => b.classList.toggle("on", (b.dataset.guard === "1") === raceGuarded));
   $("pickP1Btn").classList.toggle("on", pickTarget === 1); $("pickP2Btn").classList.toggle("on", pickTarget === 2);
   $("noMirror").checked = noMirror;
-  $("pickHint").textContent = `正在設定 ${pickTarget === 1 ? "P1" : (mode === "pve" ? "電腦" : "P2")}，分析對象：${opp.name}（${raceGuarded ? "全程防禦" : "一般"}假設）。換角會重新開局。`;
+  $("pickHint").textContent = `正在設定 ${pickTarget === 1 ? "P1" : (mode === "pve" ? "電腦" : "P2")}，分析對象：${opp.name}（${raceGuarded ? "全程防禦" : "一般"}假設）。選好後按下方「開始對戰」。`;
   const list = ROSTER.filter(c => matchRole(c.role, roleFilter) && (!onlyFlipped || flipList.includes(c)));
   if (!list.length) {
     $("rosterGrid").innerHTML = `<div class="empty"><span>目前條件沒有符合的怪獸。</span><button class="chip" id="resetFilter" type="button">清除篩選</button></div>`;
@@ -848,22 +978,9 @@ function renderRoster() {
   }
   $("rosterGrid").innerHTML = list.map(c => {
     const locked = noMirror && c.id === otherId;
-    const u = ultDmg(c, opp), ug = ultDmg(c, opp, true), n = normDmg(c, opp);
-    const koUlt = Math.ceil(opp.hp / u), koNorm = Math.ceil(opp.hp / n), mix = simMixed(c, opp, raceGuarded), r = race(c, opp, raceGuarded), f = flipInfo(c, opp);
     const tags = [c.id === p1 ? '<span class="tg">P1</span>' : "", c.id === p2 ? `<span class="tg p2">${mode === "pve" ? "電腦" : "P2"}</span>` : "", locked ? '<span class="tg lock">同角鎖定</span>' : ""].join("");
     return `<button type="button" class="pick${c.id === p1 ? " s1" : ""}${c.id === p2 ? " s2" : ""}${locked ? " locked" : ""}" data-id="${c.id}" ${locked ? 'aria-disabled="true"' : ""}>
-      ${art(c.id, "")}
-      <span class="nm">${esc(c.name)}</span>
-      <span class="meta">${esc(c.role)} · HP ${c.hp} · ATK ${c.atk} · DEF ${c.def}</span>
-      <span class="lines">
-        <span class="l-ult">必殺「${esc(c.ult)}」：${u} 傷害（對方防禦 ${ug}）</span>
-        <span class="l-est">普攻：${n} 傷害，純普攻 ${koNorm} 回合擊倒</span>
-        <span class="l-ko">純必殺擊倒：需 ${koUlt} 發</span>
-        <span class="l-mix">混合擊倒：${mix.capped ? `${MAX_SIM}+ 回合` : `${mix.turns} 回合（普攻 ${mix.normals}＋必殺 ${mix.ults}）`}</span>
-        <span class="${r.cls}">${r.text}</span>
-        <span class="${f.flipped ? "flipped" : "same"}">${f.text}</span>
-        <span class="tags">${tags}</span>
-      </span></button>`;
+      ${cardInner(c, opp)}<span class="lines"><span class="tags">${tags}</span></span></button>`;
   }).join("");
 }
 function renderPop() {
@@ -877,12 +994,12 @@ function renderPop() {
       <br>${esc(f.n.dir)} → ${esc(f.g.dir)}</li>`;
   }).join("")}</ul><div class="note">優勢＝對手擊倒我方所需回合 − 我方擊倒對手所需回合；擺盪＝全程防禦優勢 − 一般優勢。點按鈕可只顯示這些怪獸。</div>`;
 }
-function renderAll() { renderBattle(); renderTables(); renderRoster(); renderLog(); }
+function renderAll() { if (state) renderBattle(); renderTables(); renderRoster(); renderLog(); renderPage(); }
 
 function choose(id) {
   const otherSel = pickTarget === 1 ? p2Select : p1Select, sel = pickTarget === 1 ? p1Select : p2Select;
   if (noMirror && id === otherSel.value) return;
-  sel.value = id; initSeries();
+  sel.value = id; renderRoster(); renderPage(); save();
 }
 function enforceMirror() {
   if (!noMirror || p1Select.value !== p2Select.value) return false;
@@ -891,7 +1008,7 @@ function enforceMirror() {
 function randomMatch() {
   const ids = ROSTER.map(m => m.id), r = () => ids[Math.floor(Math.random() * ids.length)];
   p1Select.value = r(); let b = r(); while (noMirror && b === p1Select.value) b = r(); p2Select.value = b;
-  initSeries();
+  renderRoster(); renderPage(); save();
 }
 
 /* 清除戰績：兩秒內再點一次確認 */
@@ -907,28 +1024,27 @@ function clearClick() {
   upd(); clearI = setInterval(upd, 100); clearT = setTimeout(resetClear, 2000);
 }
 
-/* 長按看數值 */
-function longPress(el, get, tip) {
-  let t = null;
-  el.addEventListener("pointerdown", () => { t = setTimeout(() => { const u = get(); if (u) tip.textContent = `ATK ${u.atk} · DEF ${u.def} · 必殺「${u.ult}」${u.guard ? " · 防禦中" : ""}`; }, 380); });
-  ["pointerup","pointercancel","pointerleave"].forEach(ev => el.addEventListener(ev, () => { clearTimeout(t); tip.textContent = ""; }));
-  el.addEventListener("contextmenu", e => e.preventDefault());
-}
 
 /* ---------- 事件 ---------- */
 $("pveBtn").onclick = () => setMode("pve"); $("pvpBtn").onclick = () => setMode("pvp");
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => goto(b.dataset.go));
+$("continueBtn").onclick = () => goto("battle");
+$("backModeBtn").onclick = () => goto("mode"); $("toPickBtn").onclick = () => goto("pick"); $("homeBtn").onclick = () => goto("mode");
+$("startBtn").onclick = () => { enforceMirror(); initSeries(); goto("battle"); };
+window.addEventListener("popstate", () => goto(location.hash.slice(1) || "mode", false));
 $("nextBtn").onclick = nextRound; $("resetBtn").onclick = initSeries;
 document.querySelectorAll(".pad .act").forEach(b => { b.onclick = () => sideInput(+b.dataset.side, b.dataset.move); });
 $("atkBtn").onclick = () => input("atk"); $("defBtn").onclick = () => input("def"); $("ultBtn").onclick = () => input("ult");
 $("sfxBtn").onclick = () => { sfxOn = !sfxOn; lsSet(SFX_KEY, sfxOn ? "1" : "0"); renderSfx(); if (sfxOn) SND.tick(); };
 renderSfx();
 $("exportJsonBtn").onclick = exportJson; $("exportCsvBtn").onclick = exportCsv; clearBtn.onclick = clearClick;
-p1Select.onchange = () => { enforceMirror(); initSeries(); };
-p2Select.onchange = () => { if (noMirror && p2Select.value === p1Select.value) { const alt = ROSTER.find(m => m.id !== p1Select.value); p2Select.value = alt.id; } initSeries(); };
+const pickChanged = () => { renderRoster(); renderPage(); save(); };
+p1Select.onchange = () => { enforceMirror(); pickChanged(); };
+p2Select.onchange = () => { if (noMirror && p2Select.value === p1Select.value) { const alt = ROSTER.find(m => m.id !== p1Select.value); p2Select.value = alt.id; } pickChanged(); };
 $("pickP1Btn").onclick = () => { pickTarget = 1; renderRoster(); save(); };
 $("pickP2Btn").onclick = () => { pickTarget = 2; renderRoster(); save(); };
 $("randomBtn").onclick = randomMatch;
-$("noMirror").onchange = e => { noMirror = e.target.checked; if (enforceMirror()) initSeries(); else { renderRoster(); save(); } };
+$("noMirror").onchange = e => { noMirror = e.target.checked; enforceMirror(); pickChanged(); };
 document.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { roleFilter = b.dataset.role; renderRoster(); save(); });
 document.querySelectorAll("[data-guard]").forEach(b => b.onclick = () => { raceGuarded = b.dataset.guard === "1"; renderRoster(); save(); });
 const toggleFlip = () => { onlyFlipped = !onlyFlipped; renderRoster(); save(); };
@@ -947,11 +1063,26 @@ $("rosterGrid").addEventListener("click", e => {
   fs.addEventListener("click", () => { if (longed) { longed = false; return; } hide(); toggleFlip(); });
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".flipwrap")) hide(); });
 }
-longPress($("c1"), () => state?.u1, $("tip1")); longPress($("c2"), () => state?.u2, $("tip2"));
+["c1", "c2", "h1", "h2"].forEach(id => {
+  const el = $(id), i = +id.slice(1);
+  el.addEventListener("pointerdown", e => {
+    if (e.button > 0) return; clearTimeout(lpT);
+    lpT = setTimeout(() => { lpHolding = true; showCard(i); }, 380);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => el.addEventListener(ev, () => { clearTimeout(lpT); }));
+  el.addEventListener("contextmenu", e => e.preventDefault());
+});
+document.addEventListener("pointerup", () => { lpHolding = false; }, true);
+document.addEventListener("pointerdown", e => {   // 卡片開著時：下一次點擊只負責收起
+  if (!cardSide || lpHolding) return;
+  hideCard(); swallowUntil = Date.now() + 700; e.preventDefault(); e.stopPropagation();
+}, true);
+document.addEventListener("click", e => { if (Date.now() < swallowUntil) { swallowUntil = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener("keydown", e => {
+  if (cardSide) { hideCard(); if (e.key === "Escape") return; }
   if (e.key === "Escape" && !$("exportModal").hidden) { $("exportModal").hidden = true; return; }
   if (e.key === "Escape" && !$("helpModal").hidden) { $("helpModal").hidden = true; $("helpBtn").focus(); return; }
-  if (e.target.closest("input,select,textarea") || !$("exportModal").hidden || !$("helpModal").hidden) return;
+  if (page !== "battle" || e.target.closest("input,select,textarea") || !$("exportModal").hidden || !$("helpModal").hidden) return;
   const k = e.key.toLowerCase(), MOVES = ["atk", "def", "ult"];
   if (["1", "2", "3"].includes(k)) input(MOVES[+k - 1]);                       // 數字鍵：目前輪到的玩家
   else if ("asd".includes(k) && k.length === 1) sideInput(1, MOVES["asd".indexOf(k)]);   // P1：A／S／D
@@ -994,17 +1125,20 @@ function boot(data) {
     if (d.monsterStats) stats = { ...defStats(), ...d.monsterStats };
     if (Array.isArray(d.history)) history = d.history.slice(0, 10);
     const pf = d.prefs || {};
+    if (PAGES[pf.page]) page = pf.page;
     pickTarget = pf.pickTarget === 2 ? 2 : 1; noMirror = !!pf.noMirror; raceGuarded = !!pf.raceGuarded; onlyFlipped = !!pf.onlyFlipped;
     if (["all","heavy","control","armor"].includes(pf.roleFilter)) roleFilter = pf.roleFilter;
     if (ROSTER.some(m => m.id === d.p1)) p1Select.value = d.p1;
     if (ROSTER.some(m => m.id === d.p2)) p2Select.value = d.p2;
   } else { p2Select.value = ROSTER[1].id; }
-  $("pveBtn").classList.toggle("on", mode === "pve"); $("pvpBtn").classList.toggle("on", mode === "pvp");
   const s = d?.state;
   if (s && s.u1 && s.u2 && ROSTER.some(m => m.id === s.u1.id) && ROSTER.some(m => m.id === s.u2.id) && Array.isArray(s.logs)) {
-    state = s; if (mode === "pve" && !state.roundOver) state.turn = 1;
-    renderAll();
-  } else initSeries();
+    state = s; if (!state.mode) state.mode = mode;
+    if (state.mode === "pve" && !state.roundOver) state.turn = 1;
+  } else state = null;
+  const h = location.hash.slice(1);
+  goto(PAGES[h] ? h : page, false);
+  try { window.history.replaceState({ page }, "", "#" + page); } catch (_) {}
 }
 window.claude?.hot?.snapshot?.(snapshot);
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
