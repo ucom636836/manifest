@@ -133,6 +133,13 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 @keyframes callout{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}18%{transform:translate(-50%,-50%) scale(.92);opacity:1}28%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.05);opacity:0}}
 .callout.stay{animation:callin .5s ease-out forwards}
 @keyframes callin{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}60%{transform:translate(-50%,-50%) scale(.92);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.movie{position:absolute;inset:0;z-index:6;background:#000;animation:mvin .25s ease-out}
+.movie video{display:block;width:100%;height:100%;object-fit:cover}
+.movie video.mirror{transform:scaleX(-1)}
+.movie.out{opacity:0;transition:opacity .22s}
+.movie .mtag{position:absolute;left:14px;top:12px;font-size:20px;font-weight:900;letter-spacing:.06em;color:#fde047;text-shadow:0 2px 0 #000,0 0 12px #000;pointer-events:none}
+.movie .skip{position:absolute;right:12px;bottom:12px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.55);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+@keyframes mvin{from{opacity:0}}
 .dmg.big{font-size:52px;color:#fb923c;text-shadow:0 3px 0 #450a0a,0 0 18px #f97316}
 .dmg.blk{color:#7dd3fc;text-shadow:0 2px 0 #0c4a6e,0 0 12px #000}
 .dmg.info{color:#bae6fd;font-size:24px}
@@ -555,6 +562,35 @@ function callout(text, sub = "", stay = false) {
 }
 const clearCallouts = () => document.querySelectorAll(".stage .callout").forEach(e => e.remove());
 /* 出招動畫：回傳動畫需要的毫秒數；命中那一刻才更新 HP 顯示 */
+/* 必殺對撞動畫：特定對戰組合、雙方能量都滿時播放（每場系列賽一次） */
+const CLASH = { "embraspine|trihydra": { base: "videos/clash-embraspine-trihydra", left: "embraspine" } };
+function clashFor(ev) {
+  if (ev.type !== "ult" || ev.oppEn < 3 || state.clashShown || reduceMotion) return null;
+  const c = CLASH[[ev.aid, ev.did].sort().join("|")];
+  return c ? { base: c.base, mirror: state.u1.id !== c.left } : null;
+}
+function playMovie(m) {
+  const st = document.querySelector(".stage"), box = document.createElement("div");
+  box.className = "movie";
+  box.innerHTML = `<video playsinline preload="auto" poster="${m.base}.jpg"${m.mirror ? ' class="mirror"' : ""}></video><div class="mtag">必殺對撞！</div><button class="skip" type="button">跳過 ▶▶</button>`;
+  const v = box.querySelector("video"); v.muted = !sfxOn; v.src = m.base + ".mp4";
+  st.appendChild(box);
+  return new Promise(res => {
+    let done = false;
+    const key = e => { if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(true); } };
+    const end = ok => {
+      if (done) return; done = true; clearTimeout(t); document.removeEventListener("keydown", key, true);
+      try { v.pause(); } catch (_) {}
+      box.classList.add("out"); setTimeout(() => box.remove(), 240); res(ok);
+    };
+    const t = setTimeout(() => end(true), 13000);
+    document.addEventListener("keydown", key, true);
+    box.querySelector(".skip").onclick = () => end(true);
+    v.onended = () => end(true); v.onerror = () => end(false);
+    v.play().catch(() => { v.muted = true; v.play().catch(() => end(false)); });
+  });
+}
+/* 出招動畫：回傳毫秒數，或（播放對撞動畫時）回傳 Promise；命中那一刻才更新 HP 顯示 */
 function play(ev) {
   const st = document.querySelector(".stage"), atk = $("c" + ev.att), tgt = ev.att === 1 ? 2 : 1;
   if (ev.type === "def") {
@@ -562,18 +598,8 @@ function play(ev) {
     floatText(ev.att, "防禦！", "info"); SND.guard(); buzz(12); return 360;
   }
   shownHp[tgt] = ev.before;
-  const ult = ev.type === "ult", lead = ult ? 640 : 120;
-  if (ult) {
-    st.classList.add("dim"); SND.charge();
-    const c = document.createElement("div"); c.className = "cut"; c.style.setProperty("--c", ev.color + "cc");
-    c.innerHTML = `<b>${esc(ev.ult)}</b><span>${esc(ev.name)} 必殺技</span>`; st.appendChild(c); setTimeout(() => c.remove(), 640);
-    later(520, () => {
-      const b = $("beam"); b.style.background = `linear-gradient(90deg,transparent,${ev.color},#fff,${ev.color},transparent)`;
-      b.style.left = "16%"; b.style.right = "16%"; b.style.transformOrigin = ev.att === 1 ? "left" : "right";
-      retrigger(b, "go", 520); retrigger(atk, "lunge" + ev.att, 280);
-    });
-  } else retrigger(atk, "lunge" + ev.att, 280);
-  later(lead, () => {
+  const ult = ev.type === "ult", post = ev.ko ? 900 : 380;
+  const impact = () => {
     st.classList.remove("dim");
     shownHp[tgt] = null; renderBattle();
     const card = $("c" + tgt); retrigger(card, "hit", 340); retrigger(card, "flash", 240);
@@ -589,12 +615,30 @@ function play(ev) {
         else callout("K.O.", `${sideName(ev.att)} 拿下第 ${state.round} 局`, true);
       });
     }
-  });
-  return lead + (ev.ko ? 900 : 380);
+  };
+  const normal = () => {
+    const lead = ult ? 640 : 120;
+    if (ult) {
+      st.classList.add("dim"); SND.charge();
+      const c = document.createElement("div"); c.className = "cut"; c.style.setProperty("--c", ev.color + "cc");
+      c.innerHTML = `<b>${esc(ev.ult)}</b><span>${esc(ev.name)} 必殺技</span>`; st.appendChild(c); setTimeout(() => c.remove(), 640);
+      later(520, () => {
+        const b = $("beam"); b.style.background = `linear-gradient(90deg,transparent,${ev.color},#fff,${ev.color},transparent)`;
+        b.style.left = "16%"; b.style.right = "16%"; b.style.transformOrigin = ev.att === 1 ? "left" : "right";
+        retrigger(b, "go", 520); retrigger(atk, "lunge" + ev.att, 280);
+      });
+    } else retrigger(atk, "lunge" + ev.att, 280);
+    later(lead, impact);
+    return lead + post;
+  };
+  const m = clashFor(ev);
+  if (!m) return normal();
+  state.clashShown = true;
+  return playMovie(m).then(ok => new Promise(r => { if (ok) { retrigger(atk, "lunge" + ev.att, 280); impact(); later(post, r); } else later(normal(), r); }));
 }
 function act(i, type) {
   const a = i === 1 ? state.u1 : state.u2, d = i === 1 ? state.u2 : state.u1, who = `${sideName(i)}（${a.name}）`;
-  const ev = { att: i, type, before: d.hp, blocked: !!d.guard, color: a.color, ult: a.ult, name: a.name };
+  const ev = { att: i, type, before: d.hp, blocked: !!d.guard, color: a.color, ult: a.ult, name: a.name, aid: a.id, did: d.id, oppEn: d.en };
   a.guard = false;
   if (type === "atk") {
     const dmg = calcDmg(a, d); d.hp = Math.max(0, d.hp - dmg); a.en = Math.min(3, a.en + 1); ev.dmg = dmg;
@@ -617,6 +661,7 @@ function act(i, type) {
   return play(ev);
 }
 function aiPick() { const ai = state.u2; if (ai.en >= 3) return "ult"; if (ai.hp < ai.maxHp * 0.35 && Math.random() < 0.45) return "def"; return "atk"; }
+const after = (x, f) => (x && typeof x.then === "function" ? x.then(f) : later(x, f));
 function input(type) {
   if (!state || busy || state.roundOver || state.seriesOver) return;
   if (mode === "pve" && state.turn !== 1) return;
@@ -625,14 +670,14 @@ function input(type) {
   const ms = act(actor, type);
   if (!state.roundOver) state.turn = actor === 1 ? 2 : 1;   // 先換手並存檔，重新整理也不會多出一手
   busy = true; renderAll(); save();
-  later(ms, () => {
+  after(ms, () => {
     if (state.roundOver || mode === "pvp") { busy = false; renderAll(); return; }
     renderAll();                                               // 電腦思考中
     later(450, () => {
       const ms2 = act(2, aiPick());
       if (!state.roundOver) state.turn = 1;
       renderAll(); save();
-      later(ms2, () => { busy = false; renderAll(); });
+      after(ms2, () => { busy = false; renderAll(); });
     });
   });
 }

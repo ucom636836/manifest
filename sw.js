@@ -1,8 +1,9 @@
 // 怪獸對決 BO3：離線快取。改版時把 CACHE_NAME 的版本號加 1，頁面會出現「立即更新」。
-const CACHE_NAME = "kaiju-bo3-v5";
+const CACHE_NAME = "kaiju-bo3-v6";
 const MONSTERS = ["embraspine", "trihydra", "lumimoth", "ironwyrm", "crystalord", "galewing", "spikeshell", "abyssweb", "dustdemon", "islandape"];
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png",
-  ...MONSTERS.flatMap((id) => [`./images/${id}.webp`, `./images/${id}-anim.webp`])];
+  ...MONSTERS.flatMap((id) => [`./images/${id}.webp`, `./images/${id}-anim.webp`]),
+  "./videos/clash-embraspine-trihydra.mp4", "./videos/clash-embraspine-trihydra.jpg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
@@ -34,7 +35,7 @@ self.addEventListener("fetch", (event) => {
       return fetch(event.request)
         .then((response) => {
           const url = new URL(event.request.url);
-          if (url.origin === self.location.origin && response.ok) {
+          if (url.origin === self.location.origin && response.status === 200) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
