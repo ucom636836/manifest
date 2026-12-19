@@ -340,7 +340,7 @@ tr.best td{background:rgba(234,179,8,.1)}
       </div>
       <div class="row">
         <button class="btn on" id="pickP1Btn" type="button">設定 P1</button>
-        <button class="btn" id="pickP2Btn" type="button">設定 P2／電腦</button>
+        <button class="btn" id="pickP2Btn" type="button">設定 P2</button>
         <button class="btn teal" id="randomBtn" type="button">隨機配對</button>
         <label class="mirror" for="noMirror"><input id="noMirror" type="checkbox"><span>禁止同角</span></label>
       </div>
@@ -460,7 +460,7 @@ tr.best td{background:rgba(234,179,8,.1)}
       <ol>
         <li>遊戲分成三頁，上方的 <b>1 模式 → 2 角色 → 3 對戰</b> 可以隨時切換；手機的「返回」也能回上一頁。</li>
         <li><b>第 1 頁 選擇對戰模式</b>：按<span class="k">「雙人同機」</span>大按鈕，進入選角。這頁也有各怪獸勝率、最近 10 場紀錄和匯出；有未打完的比賽時會出現<span class="k">「繼續上一場」</span>。</li>
-        <li><b>第 2 頁 選擇角色</b>：每隻怪獸都是一張角色卡片，寫著數值、必殺技和擊倒預估。先按<span class="k">「設定 P1」</span>或<span class="k">「設定 P2／電腦」</span>，再點卡片；也可以用上方下拉選單或「隨機配對」。選好按下方<span class="k">「開始對戰 ▶」</span>，比分會歸零重新開始。</li>
+        <li><b>第 2 頁 選擇角色</b>：每隻怪獸都是一張角色卡片，寫著數值、必殺技和擊倒預估。先按<span class="k">「設定 P1」</span>或<span class="k">「設定 P2」</span>，再點卡片；也可以用上方下拉選單或「隨機配對」。<b>單人模式只選自己的 P1，電腦的怪獸在按「開始對戰」時隨機決定</b>，每場系列賽重抽一次。選好按下方<span class="k">「開始對戰 ▶」</span>，比分會歸零重新開始。</li>
         <li>把手機或平板放在兩人中間，<b>輪流出招</b>：每一局都由 P1 先出手，接著換 P2，一人一招輪流。</li>
         <li>看清楚輪到誰：畫面上方的提示列會寫「輪到 P1」或「輪到 P2」，輪到的那隻怪獸腳下會有發光圓圈（P1 藍色、P2 橘色）。</li>
         <li>雙人模式的招式按鈕分成左右兩組：<b>左邊是 P1、右邊是 P2</b>，各有普攻、防禦、必殺技三顆。只有輪到的那一組會亮起來可以按，中間的箭頭指向輪到的人。出招動畫播完前按鈕會暫時鎖住。</li>
@@ -613,15 +613,23 @@ function exportCsv() {
 /* ---------- 對戰流程 ---------- */
 const sideName = i => i === 1 ? "P1" : (mode === "pve" ? "電腦" : "P2");
 function pushLog(msg) { if (!state) return; state.logs.unshift(msg); state.logs = state.logs.slice(0, 40); renderLog(); }
+// 單人模式：電腦的怪獸在開始對戰時隨機決定，選角頁的分析改用十隻怪獸的平均數值
+const avgOf = k => Math.round(ROSTER.reduce((t, m) => t + m[k], 0) / ROSTER.length);
+const AVG = { id:"avg", name:"平均對手", hp:avgOf("hp"), atk:avgOf("atk"), def:avgOf("def") };
+function rollCpu() {
+  const ids = ROSTER.map(m => m.id).filter(id => !noMirror || id !== p1Select.value);
+  p2Select.value = ids[Math.floor(Math.random() * ids.length)];
+}
 function units() {
   const b1 = byId(p1Select.value), b2 = byId(p2Select.value);
   return { u1:{ ...b1, maxHp:b1.hp, en:0, guard:false }, u2:{ ...b2, maxHp:b2.hp, en:0, guard:false } };
 }
 function initSeries() {
   resetClear(); busy = false;
+  if (mode === "pve") rollCpu();
   const u = units();
   state = { ...u, mode, wins1:0, wins2:0, round:1, turn:1, roundOver:false, seriesOver:false, seriesWinner:null,
-    logs:[`${mode === "pve" ? "單人 vs 電腦" : "雙人同機"} BO3 開始：${u.u1.name} VS ${u.u2.name}`] };
+    logs:[mode === "pve" ? `單人 vs 電腦 BO3 開始：電腦隨機選出「${u.u2.name}」，${u.u1.name} VS ${u.u2.name}` : `雙人同機 BO3 開始：${u.u1.name} VS ${u.u2.name}`] };
   shownHp[1] = shownHp[2] = null; renderAll(); save(); roundIntro();
 }
 function roundIntro() {
@@ -852,7 +860,7 @@ function renderPage() {
   if (live) cb.textContent = `▶ 繼續上一場：${modeName(state.mode || mode)} · ${state.u1.name} VS ${state.u2.name}（${state.wins1} : ${state.wins2}，第 ${state.round} 局）`;
   $("pickMode").textContent = modeName(mode);
   const a = byId(p1Select.value), b = byId(p2Select.value);
-  $("vsTxt").innerHTML = `<span class="a">P1 ${esc(a.name)}</span> VS <span class="b">${mode === "pve" ? "電腦" : "P2"} ${esc(b.name)}</span>`;
+  $("vsTxt").innerHTML = `<span class="a">P1 ${esc(a.name)}</span> VS <span class="b">${mode === "pve" ? "電腦 ？（隨機）" : "P2 " + esc(b.name)}</span>`;
 }
 
 /* ---------- 對戰中長按看角色卡片，再按一下收起 ---------- */
@@ -957,8 +965,10 @@ function cardInner(c, opp) {
       </span>`;
 }
 function renderRoster() {
-  const p1 = p1Select.value, p2 = p2Select.value;
-  const otherId = pickTarget === 1 ? p2 : p1, opp = byId(otherId);
+  const pve = mode === "pve"; if (pve) pickTarget = 1;
+  const p1 = p1Select.value, p2 = pve ? "" : p2Select.value;
+  const otherId = pickTarget === 1 ? p2 : p1, opp = pve ? AVG : byId(otherId);
+  $("pickP2Btn").hidden = pve; p2Select.hidden = pve; $("randomBtn").textContent = pve ? "隨機選 P1" : "隨機配對";
   flipList = ROSTER.filter(c => flipInfo(c, opp).flipped);
   $("flipCnt").textContent = flipList.length;
   const fs = $("flipSum");
@@ -970,7 +980,9 @@ function renderRoster() {
   document.querySelectorAll("[data-guard]").forEach(b => b.classList.toggle("on", (b.dataset.guard === "1") === raceGuarded));
   $("pickP1Btn").classList.toggle("on", pickTarget === 1); $("pickP2Btn").classList.toggle("on", pickTarget === 2);
   $("noMirror").checked = noMirror;
-  $("pickHint").textContent = `正在設定 ${pickTarget === 1 ? "P1" : (mode === "pve" ? "電腦" : "P2")}，分析對象：${opp.name}（${raceGuarded ? "全程防禦" : "一般"}假設）。選好後按下方「開始對戰」。`;
+  $("pickHint").textContent = pve
+    ? `單人模式只選你的 P1。電腦的怪獸會在按「開始對戰」時隨機決定；卡片分析以十隻怪獸的平均數值（HP ${AVG.hp}・ATK ${AVG.atk}・DEF ${AVG.def}）估算（${raceGuarded ? "全程防禦" : "一般"}假設）。`
+    : `正在設定 ${pickTarget === 1 ? "P1" : "P2"}，分析對象：${opp.name}（${raceGuarded ? "全程防禦" : "一般"}假設）。選好後按下方「開始對戰」。`;
   const list = ROSTER.filter(c => matchRole(c.role, roleFilter) && (!onlyFlipped || flipList.includes(c)));
   if (!list.length) {
     $("rosterGrid").innerHTML = `<div class="empty"><span>目前條件沒有符合的怪獸。</span><button class="chip" id="resetFilter" type="button">清除篩選</button></div>`;
@@ -984,7 +996,7 @@ function renderRoster() {
   }).join("");
 }
 function renderPop() {
-  const opp = byId(pickTarget === 1 ? p2Select.value : p1Select.value);
+  const opp = mode === "pve" ? AVG : byId(pickTarget === 1 ? p2Select.value : p1Select.value);
   const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "zero", sg = v => (v > 0 ? "+" : "") + v;
   if (!flipList.length) { $("flipPop").innerHTML = `<b>對 ${esc(opp.name)} 沒有競速反轉的怪獸</b>`; return; }
   $("flipPop").innerHTML = `<b>競速反轉明細（對 ${esc(opp.name)}）</b><ul>${flipList.map(c => {
@@ -1007,7 +1019,8 @@ function enforceMirror() {
 }
 function randomMatch() {
   const ids = ROSTER.map(m => m.id), r = () => ids[Math.floor(Math.random() * ids.length)];
-  p1Select.value = r(); let b = r(); while (noMirror && b === p1Select.value) b = r(); p2Select.value = b;
+  p1Select.value = r(); if (mode === "pve") { renderRoster(); renderPage(); save(); return; }
+  let b = r(); while (noMirror && b === p1Select.value) b = r(); p2Select.value = b;
   renderRoster(); renderPage(); save();
 }
 
