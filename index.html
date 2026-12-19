@@ -220,6 +220,12 @@ tr.best td{background:rgba(234,179,8,.1)}
 
 .modal{position:fixed;inset:0;z-index:50;background:rgba(3,7,12,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
+.help{overflow:auto;line-height:1.65;font-size:15px}
+.help h3{margin:14px 0 6px;font-size:17px;color:#93c5fd}.help h3:first-child{margin-top:0}
+.help ol,.help ul{margin:0;padding-left:1.4em}.help li{margin:3px 0}
+.help kbd{display:inline-block;min-width:1.6em;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:#0b1219;font:13px/1.6 ui-monospace,Consolas,monospace;text-align:center}
+.help .k{color:#fde68a;font-weight:700}
+.help table{border-collapse:collapse;width:100%;font-size:14px}.help td,.help th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.help th{background:#0f1a26}
 .box{width:min(720px,100%);max-height:90%;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
 .box textarea{width:100%;min-height:260px;flex:1;background:#080c10;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace}
 @media (max-width:780px){.panels{grid-template-columns:minmax(0,1fr)}.score{grid-template-columns:minmax(0,1fr)}}
@@ -233,6 +239,7 @@ tr.best td{background:rgba(234,179,8,.1)}
     <div class="row" role="group" aria-label="對戰模式">
       <button class="btn on" id="pveBtn" type="button">單人 vs 電腦</button>
       <button class="btn" id="pvpBtn" type="button">雙人同機</button>
+      <button class="btn" id="helpBtn" type="button">操作說明</button>
     </div>
   </header>
 
@@ -349,6 +356,45 @@ tr.best td{background:rgba(234,179,8,.1)}
   </div>
   <p class="note-s">怪獸名稱與數值為原創，角色圖片由使用者提供。</p>
 </main>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="row" style="justify-content:space-between"><strong id="helpTitle">操作說明</strong><button class="btn" id="helpClose" type="button">關閉</button></div>
+    <div class="help">
+      <h3>雙人同機怎麼玩</h3>
+      <ol>
+        <li>按上方的<span class="k">「雙人同機」</span>。比分會歸零，重新開始一場三戰兩勝。</li>
+        <li>選角色：用上方兩個下拉選單（左邊 P1、右邊 P2），或到下方「角色選取」先按<span class="k">「設定 P1」</span>或<span class="k">「設定 P2／電腦」</span>，再點想要的怪獸。按「隨機配對」由系統幫你們抽。<b>換角色會重新開局。</b></li>
+        <li>把手機或平板放在兩人中間，<b>輪流出招</b>：每一局都由 P1 先出手，接著換 P2，一人一招輪流。</li>
+        <li>看清楚輪到誰：畫面上方的提示列會寫「輪到 P1」或「輪到 P2」，輪到的那隻怪獸腳下會有發光圓圈（P1 藍色、P2 橘色）。</li>
+        <li>下方三個按鈕永遠是<b>「目前輪到的玩家」</b>在用，按完就換對方。出招動畫播完前按鈕會暫時鎖住，不會按錯人。</li>
+        <li>一方 HP 歸零就輸掉那一局，按<span class="k">「開始下一局」</span>繼續；先贏兩局的人奪冠。想從頭來，按<span class="k">「重新開局」</span>。</li>
+      </ol>
+      <h3>三個招式</h3>
+      <table>
+        <tr><th>按鈕</th><th>效果</th><th>鍵盤</th></tr>
+        <tr><td>普攻</td><td>造成傷害，自己 +1 能量</td><td><kbd>1</kbd> 或 <kbd>A</kbd></td></tr>
+        <tr><td>防禦</td><td>擋下對手<b>下一次</b>攻擊的 60% 傷害，自己 +1 能量。輪到你再出招時防禦就解除。</td><td><kbd>2</kbd> 或 <kbd>S</kbd></td></tr>
+        <tr><td>必殺技</td><td>需要 3 格能量，傷害約普攻的 2 倍以上，並穿透對手一部分防禦力；用完能量歸零。被防禦時一樣只受 40% 傷害。</td><td><kbd>3</kbd> 或 <kbd>D</kbd></td></tr>
+      </table>
+      <h3>小技巧</h3>
+      <ul>
+        <li>對手能量滿 3 格時（能量條會發光），先按「防禦」可以把他的必殺技傷害壓到 4 成。</li>
+        <li>對手剛用完必殺、能量歸零時，是放心進攻的好時機。</li>
+        <li>長按怪獸可以查看牠的攻擊、防禦和必殺技名稱。</li>
+        <li>選角卡片上的「擊倒競速」會預估誰先打倒誰，可以參考後再選角。</li>
+        <li>焰脊巨龍對三首金雷龍時，雙方能量都滿再發必殺，會播放一次「必殺對撞」動畫（可按「跳過」）。</li>
+      </ul>
+      <h3>其他</h3>
+      <ul>
+        <li>勾選「禁止同角」時，兩邊不能選同一隻怪獸。</li>
+        <li>單人和雙人的連勝紀錄分開計算；各怪獸勝率與最近 10 場紀錄兩種模式一起統計。</li>
+        <li>「音效・震動」可以開關聲音和手機震動。</li>
+        <li>進度會自動存在這台裝置上，重新整理或關掉再打開都會接著玩。</li>
+      </ul>
+    </div>
+  </div>
+</div>
 
 <div class="modal" id="exportModal" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
@@ -855,12 +901,16 @@ $("rosterGrid").addEventListener("click", e => {
 longPress($("c1"), () => state?.u1, $("tip1")); longPress($("c2"), () => state?.u2, $("tip2"));
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("exportModal").hidden) { $("exportModal").hidden = true; return; }
-  if (e.target.closest("input,select,textarea") || !$("exportModal").hidden) return;
+  if (e.key === "Escape" && !$("helpModal").hidden) { $("helpModal").hidden = true; $("helpBtn").focus(); return; }
+  if (e.target.closest("input,select,textarea") || !$("exportModal").hidden || !$("helpModal").hidden) return;
   if (e.key === "1" || e.key.toLowerCase() === "a") input("atk");
   else if (e.key === "2" || e.key.toLowerCase() === "s") input("def");
   else if (e.key === "3" || e.key.toLowerCase() === "d") input("ult");
 });
 $("exportClose").onclick = () => { $("exportModal").hidden = true; };
+$("helpBtn").onclick = () => { $("helpModal").hidden = false; $("helpClose").focus(); };
+$("helpClose").onclick = () => { $("helpModal").hidden = true; $("helpBtn").focus(); };
+$("helpModal").addEventListener("click", e => { if (e.target.id === "helpModal") $("helpModal").hidden = true; });
 $("exportModal").addEventListener("click", e => { if (e.target.id === "exportModal") $("exportModal").hidden = true; });
 $("exportCopy").onclick = async () => {
   try { await navigator.clipboard.writeText($("exportText").value); $("exportMsg").textContent = "已複製到剪貼簿"; }
