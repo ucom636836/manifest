@@ -147,7 +147,7 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 @keyframes lunge2{45%{transform:translateX(-22%) scale(1.08)}}
 .fighter.lunge1,.fighter.lunge2{z-index:3}
 .fighter.flash .portrait{animation:flash .22s}
-@keyframes flash{0%{filter:brightness(2.6) saturate(.3)}100%{filter:none}}
+@keyframes flash{0%{filter:brightness(1.55) saturate(.75)}100%{filter:none}}
 .fighter.down .pwrap{filter:grayscale(1) brightness(.45);transform:translateY(10%) rotate(-4deg);transition:filter .7s,transform .7s}
 #c2.down .pwrap{transform:translateY(10%) rotate(4deg)}
 .fighter.down .pwrap::after{display:none}
@@ -311,6 +311,35 @@ dialog::backdrop{background:#020811cc}
  .pad small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
 }
 @media(min-width:900px){.mini{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#c1{--dir:1;--contact:70%}#c2{--dir:-1;--contact:30%}
+.stage .fighter.strike{z-index:3}
+.stage .fighter.strike .pwrap{animation:strike .38s both;transform-origin:50% 85%}
+@keyframes strike{0%,100%{transform:none}20%{transform:translateX(calc(-4% * var(--dir))) rotate(calc(-3deg * var(--dir)));animation-timing-function:ease-in}42%,49%{transform:translate(calc(20% * var(--dir)),-3%) rotate(calc(4deg * var(--dir)))}75%{transform:translateX(calc(3% * var(--dir)))}}
+.field.jolt{animation:recoil .22s ease-out;--shift:3px}
+.field.heavy.jolt{--shift:6px;animation-duration:.33s}
+@keyframes recoil{15%{transform:translateX(var(--shift))}42%{transform:translateX(calc(-.7 * var(--shift)))}70%{transform:translateX(calc(.32 * var(--shift)))}}
+.fighter .spark{left:var(--contact);width:5px;height:5px}
+.fighter.impact{z-index:4}
+.burst,.chargeOrb{position:absolute;pointer-events:none;left:var(--contact);top:50%;z-index:5;width:clamp(68px,12vw,165px);aspect-ratio:1;border-radius:50%;color:var(--fx);background:radial-gradient(closest-side,#fff 0 12%,var(--fx) 28%,transparent 78%)}
+.burst{animation:burst .32s ease-out forwards;border:3px solid currentColor;box-shadow:0 0 14px currentColor,inset 0 0 15px currentColor}
+.burst.power{width:clamp(100px,22vw,260px);animation-duration:.44s}
+.burst.block{border-radius:30%;border:4px double #ceffff;background:radial-gradient(closest-side,transparent,#7dd3fc66)}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.15)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.14)}}
+.chargeOrb{animation:focusIn .5s ease-in both}
+.chargeOrb:after,.chargeOrb:before{content:"";position:absolute;inset:10%;border:2px solid currentColor;border-radius:50%;animation:converge .46s both}
+.chargeOrb:after{animation-delay:.09s;inset:22%}
+@keyframes converge{from{opacity:0;transform:scale(2.1)}65%{opacity:1}to{transform:scale(.18);opacity:0}}
+@keyframes focusIn{from{opacity:0;transform:translate(-50%,-50%) scale(.35)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.stage .cut{top:23%;padding:6px;animation-duration:.48s}
+.stage .cut b{font-size:clamp(17px,3vw,28px)}
+.stage .cut span{font-size:12px}
+.field .beam{top:55%;height:clamp(9px,1.8vw,22px);filter:none;z-index:5;box-shadow:0 0 9px white,0 0 24px var(--fx)}
+.field .beam.go{animation:ray .44s linear forwards}
+@keyframes ray{0%{opacity:1;transform:scale(.01,.2)}32%,46%{opacity:1;transform:scale(1,1)}100%{opacity:0;transform:scale(1,.08)}}
+.stage .dmg{white-space:nowrap;font-size:clamp(21px,3.4vw,40px);animation:scoreUp .75s ease-out forwards}
+.stage .dmg.big{font-size:clamp(25px,4.2vw,52px)}
+@keyframes scoreUp{0%{transform:translate(-50%,4px) scale(.65)}18%{transform:translate(-50%,-10px) scale(1.1)}65%{opacity:1}100%{transform:translate(-50%,-46px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage .dmg{animation:none;opacity:1}.stage .field *,.stage .field{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -441,11 +470,11 @@ dialog::backdrop{background:#020811cc}
         <div class="hsub"><span>HP <span id="hp2Txt"></span></span><span>能量 <span id="en2Txt"></span></span></div>
       </div>
     </div>
-    <div class="field">
+    <div class="field" id="arenaField">
       <div class="fighter" id="c1"><div class="pwrap" id="pw1"><div id="art1"></div></div></div>
       <div class="fighter" id="c2"><div class="pwrap" id="pw2"><div id="art2"></div></div></div>
+      <div class="beam" id="beam"></div>
     </div>
-    <div class="beam" id="beam"></div>
   </section>
 
   <div class="dock2" id="dock2" hidden>
@@ -750,6 +779,9 @@ function renderSfx() { const b = $("sfxBtn"); b.setAttribute("aria-pressed", Str
 let epoch = 0, stopMovie = null;
 function cancelEffects() {
   epoch++; busy = false;
+  fxTimers.forEach(id=>clearTimeout(id));fxTimers.clear();
+  document.querySelectorAll(".stage .burst,.stage .chargeOrb,.stage .spark").forEach(e=>e.remove());
+  for(const id of ["c1","c2","beam","arenaField"])$(id).classList.remove("strike","hit","flash","impact","go","jolt","heavy");
   if (stopMovie) stopMovie();
   shownHp[1] = shownHp[2] = null;
   clearTimeout(lpT); hideCard();
@@ -760,15 +792,29 @@ function later(ms,f) {
   const token=epoch;
   return setTimeout(()=>{ if(token===epoch) f(); },reduceMotion?Math.min(ms,60):ms);
 }
-function retrigger(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+const fxTimers=new Map();
+function retrigger(el,cls,ms){
+ if(reduceMotion)return;
+ const key=el.id+":"+cls;
+ clearTimeout(fxTimers.get(key));
+ el.classList.add(cls);
+ fxTimers.set(key,setTimeout(()=>{el.classList.remove(cls);fxTimers.delete(key)},ms));
+}
+function pulse(side,kind,color,ms){
+ if(reduceMotion)return;
+ const fx=document.createElement("span");
+ fx.className=kind;fx.style.setProperty("--fx",color);
+ $("c"+side).append(fx);setTimeout(()=>fx.remove(),ms);
+}
 function floatText(idx, text, cls = "") {
+  $("c"+idx).querySelector(".dmg")?.remove();
   const n = document.createElement("div"); n.className = "dmg " + cls; n.textContent = text;
-  n.style.setProperty("--x", `${42 + Math.random() * 16}%`); $("c" + idx).appendChild(n); setTimeout(() => n.remove(), 950);
+  n.style.setProperty("--x", idx===1?"57%":"43%"); $("c" + idx).appendChild(n); setTimeout(() => n.remove(), 950);
 }
 function sparks(idx, color, count) {
-  const w = $("pw" + idx);
+  if(reduceMotion)return; const w = $("c" + idx);
   for (let k = 0; k < count; k++) {
-    const sp = document.createElement("i"), a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 70;
+    const sp = document.createElement("i"), a = Math.random() * Math.PI * 2, r = Math.min(innerWidth*.18,96)*(.4+Math.random()*.6);
     sp.className = "spark"; sp.style.setProperty("--c", color);
     sp.style.setProperty("--dx", `${Math.cos(a) * r}px`); sp.style.setProperty("--dy", `${Math.sin(a) * r}px`);
     w.appendChild(sp); setTimeout(() => sp.remove(), 520);
@@ -801,7 +847,7 @@ function playMovie(m) {
     const end = ok => {
       if (done) return; done = true; stopMovie=null; clearTimeout(loadTimer); clearTimeout(t); document.removeEventListener("keydown", key, true);
       try { v.pause(); } catch (_) {}
-      box.classList.add("out"); setTimeout(() => box.remove(), 240); res(ok);
+      box.remove(); res(ok);
     };
     stopMovie=()=>end(false);
     const loadTimer=setTimeout(()=>end(false),1800);
@@ -815,20 +861,25 @@ function playMovie(m) {
 }
 /* 出招動畫：回傳毫秒數，或（播放對撞動畫時）回傳 Promise；命中那一刻才更新 HP 顯示 */
 function play(ev) {
+  clearCallouts();
   const st = document.querySelector(".stage"), atk = $("c" + ev.att), tgt = ev.att === 1 ? 2 : 1;
   if (ev.type === "def") {
     const sh = document.createElement("div"); sh.className = "shield"; $("pw" + ev.att).appendChild(sh); setTimeout(() => sh.remove(), 480);
     floatText(ev.att, "防禦！", "info"); SND.guard(); buzz(12); return 360;
   }
   shownHp[tgt] = ev.before;
-  const ult = ev.type === "ult", post = ev.ko ? 900 : 380;
+  const ult = ev.type === "ult", post = ev.ko ? 1000 : ult ? 450 : 330;
   const impact = () => {
     st.classList.remove("dim");
     shownHp[tgt] = null; renderBattle();
     const card = $("c" + tgt); retrigger(card, "hit", 340); retrigger(card, "flash", 240);
-    st.classList.toggle("big", ult); retrigger(st, "quake", ult ? 520 : 320);
+    const field=$("arenaField");
+    retrigger(card,"impact",320);
+    field.classList.toggle("heavy",ult||!!ev.ko);
+    if(!ev.blocked)retrigger(field,"jolt",330);
+    pulse(tgt,ev.blocked?"burst block":ult?"burst power":"burst",ev.blocked?"#7dd3fc":ult?ev.color:"#ffbe55",460);
     floatText(tgt, `-${ev.dmg}${ev.blocked ? " 格擋" : ""}`, ev.blocked ? "blk" : ult ? "big" : "");
-    sparks(tgt, ev.blocked ? "#7dd3fc" : ult ? ev.color : "#fde047", ult ? 22 : 10);
+    sparks(tgt, ev.blocked ? "#7dd3fc" : ult ? ev.color : "#fde047", ult ? 14 : 7);
     if (ev.blocked) SND.block(); else if (ult) SND.boom(); else SND.hit();
     buzz(ult ? [50, 40, 90] : ev.blocked ? 15 : 30);
     if (ev.ko) {
@@ -840,24 +891,24 @@ function play(ev) {
     }
   };
   const normal = () => {
-    const lead = ult ? 640 : 120;
-    if (ult) {
-      st.classList.add("dim"); SND.charge();
+    const lead = ult ? 600 : 160;
+    if (ult && !reduceMotion) {
+      pulse(ev.att,"chargeOrb",ev.color,470); SND.charge();
       const c = document.createElement("div"); c.className = "cut"; c.style.setProperty("--c", ev.color + "cc");
-      c.innerHTML = `<b>${esc(ev.ult)}</b><span>${esc(ev.name)} 必殺技</span>`; st.appendChild(c); setTimeout(() => c.remove(), 640);
-      later(520, () => {
-        const b = $("beam"); b.style.background = `linear-gradient(90deg,transparent,${ev.color},#fff,${ev.color},transparent)`;
-        b.style.left = "16%"; b.style.right = "16%"; b.style.transformOrigin = ev.att === 1 ? "left" : "right";
-        retrigger(b, "go", 520); retrigger(atk, "lunge" + ev.att, 280);
+      c.innerHTML = `<b>${esc(ev.ult)}</b><span>${esc(ev.name)} 必殺技</span>`; st.appendChild(c); setTimeout(() => c.remove(), 480);
+      later(460, () => {
+        const b = $("beam"); b.style.top=(atk.offsetTop+atk.offsetHeight*.5-6)+"px"; b.style.setProperty("--fx",ev.color); b.style.background = `linear-gradient(${ev.color},white 45% 55%,${ev.color})`;
+        b.style.left = "36%"; b.style.right = "36%"; b.style.transformOrigin = ev.att === 1 ? "left" : "right";
+        retrigger(b, "go", 440);
       });
-    } else retrigger(atk, "lunge" + ev.att, 280);
+    } else {retrigger(atk,"strike",380);if(!reduceMotion)noise(.105,.085,.05,1400);}
     later(lead, impact);
     return lead + post;
   };
   const m = clashFor(ev);
   if (!m || reduceMotion) return normal(); const token=epoch;
   state.clashShown = true;
-  return playMovie(m).then(ok => token!==epoch ? undefined : new Promise(r => { if (ok) { retrigger(atk, "lunge" + ev.att, 280); impact(); later(post, r); } else later(normal(), r); }));
+  return playMovie(m).then(ok => token!==epoch ? undefined : new Promise(r => { if (ok) { impact(); later(post, r); } else later(normal(), r); }));
 }
 function act(i, type) {
   const a = i === 1 ? state.u1 : state.u2, d = i === 1 ? state.u2 : state.u1, who = `${sideName(i)}（${a.name}）`;
@@ -1009,15 +1060,15 @@ function renderBattle() {
   if (pvp) {
     const live = !state.roundOver && !state.seriesOver;
     for (const i of [1, 2]) {
-      const u = i === 1 ? state.u1 : state.u2, mine = live && state.turn === i, can = mine && !busy;
+      const u = i === 1 ? state.u1 : state.u2, mine = live && !busy && state.turn === i, can = mine && !busy;
       $("pad" + i).classList.toggle("on", mine);
       $("padName" + i).textContent = u.name; $("padUlt" + i).textContent = `${u.ult}（耗 3）`;
       $("pad" + i).querySelectorAll(".act").forEach(b => { b.disabled = !can || (b.dataset.move === "ult" && u.en < 3); });
       $("pad" + i).querySelector(".a-ult").classList.toggle("ready", can && u.en >= 3);
     }
     $("padMid").classList.toggle("p2", state.turn === 2);
-    $("padArrow").textContent = !live ? "—" : state.turn === 1 ? "◀" : "▶";
-    $("padTurn").textContent = !live ? "結束" : `輪到 P${state.turn}`;
+    $("padArrow").textContent = busy ? "·" : !live ? "—" : state.turn === 1 ? "◀" : "▶";
+    $("padTurn").textContent = busy ? "出招中" : !live ? "結束" : `輪到 P${state.turn}`;
   }
 }
 function renderTables() {
