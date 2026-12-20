@@ -283,6 +283,34 @@ tr.best td{background:rgba(234,179,8,.1)}
 @media (max-width:520px){.hud{gap:6px;padding:8px 8px 0}.hname strong{font-size:15px}.role{display:none}.hsub{font-size:11px}.hmid strong{font-size:18px}.field{aspect-ratio:2/1;min-height:0}.fighter{width:66%}#c1{left:-7%}#c2{right:-7%}.act{font-size:16px}}
 button{touch-action:manipulation}
 @media(max-width:600px){.turn{scroll-margin-top:70px}.bnav .note-s{display:none}.bnav .btn{padding:7px 10px}.turn{flex-wrap:wrap}.turn .btn{min-height:44px}}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#choices section{--side:var(--p1);color:var(--side);background:#101c2b;border:1px solid var(--side);border-radius:16px;padding:8px;min-width:0}
+#choices section+section{--side:var(--p2)}
+#choices select{width:calc(100% - 36px);min-width:0;margin-left:8px;color:white;padding:0 4px}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+.mini button{background:#192b40;color:white;border:2px solid transparent;border-radius:10px;padding:4px 1px;font-size:clamp(11px,2.8vw,15px);font-weight:700}
+.mini img{display:block;width:100%;height:clamp(44px,8vh,82px);object-fit:contain;pointer-events:none}
+.mini [aria-pressed=true]{border-color:var(--side);color:var(--side);background:#07121f}
+.mini :disabled{opacity:.38}
+#pgPick.solo #choices{grid-template-columns:1fr}
+.solo .mini,.solo summary{display:none}
+#pairTools,summary{padding:10px 0;cursor:pointer}
+dialog{color:#edf6ff;background:#101c2b;border:1px solid #486686;border-radius:20px;padding:22px;width:min(92vw,460px);text-align:center;max-height:90dvh}
+dialog::backdrop{background:#020811cc}
+#finalScore{font-size:38px;color:#ffcf68;font-weight:900;margin:12px}
+#historyBox .log{height:min(52dvh,420px);text-align:left;margin-bottom:12px}
+#holdLog,#finalLog{touch-action:none;user-select:none;-webkit-touch-callout:none;margin:10px auto;display:block}
+#holdLog:active,#finalLog:active{border-color:var(--p1)}
+@media(min-width:600px){
+ .field{max-height:clamp(220px,calc(100dvh - 420px),560px);width:100%}
+ .mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dock2{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:6px}
+ .dock2 .pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;padding:7px;gap:5px}
+ .padh{grid-column:1/-1}
+ .pad .act{padding:6px 2px;font-size:clamp(14px,2vw,20px);min-width:0}
+ .pad small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+}
+@media(min-width:900px){.mini{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -290,9 +318,6 @@ button{touch-action:manipulation}
   <header class="top">
     <h1>怪獸對決 BO3<small>三戰兩勝 · 單人對電腦或雙人同機 · 十隻巨獸同場對戰</small></h1>
     <nav class="row steps" aria-label="遊戲步驟">
-      <button class="step" data-go="mode" type="button"><b>1</b>模式</button>
-      <button class="step" data-go="pick" type="button"><b>2</b>角色</button>
-      <button class="step" data-go="battle" type="button"><b>3</b>對戰</button>
       <button class="btn" id="helpBtn" type="button">操作說明</button>
     </nav>
   </header>
@@ -327,11 +352,11 @@ button{touch-action:manipulation}
 
   <section class="page" id="pgPick" aria-label="選擇角色" hidden>
     <h2 class="ptitle"><b>2</b>選擇角色<span class="pmode" id="pickMode"></span></h2>
-    <div class="row">
-      <select id="p1Select" aria-label="玩家 1 怪獸"></select>
-      <select id="p2Select" aria-label="玩家 2 或電腦怪獸"></select>
+    <div id="choices"><section><strong>P1</strong><select id="p1Select" aria-label="玩家 1 怪獸"></select><div class="mini" id="mini1"></div></section>
+    <section class="pvp-only"><strong>P2</strong><select id="p2Select" aria-label="玩家 2 怪獸"></select><div class="mini" id="mini2"></div></section>
     </div>
-  <section class="roster" aria-label="角色選取">
+  <div class="row" id="pairTools"></div>
+  <details id="analysisPanel"><summary>查看角色數值與對戰分析</summary><section class="roster" aria-label="角色選取">
     <div class="rhead">
       <div class="row">
         <strong id="rosterTitle">角色選取</strong>
@@ -364,7 +389,7 @@ button{touch-action:manipulation}
     <p class="note-s" id="pickHint" style="margin:0"></p>
     <div class="grid" id="rosterGrid"></div>
   </section>
-    <div class="pickbar">
+    </details><div class="pickbar">
       <button class="btn" id="backModeBtn" type="button">← 上一步</button>
       <span class="vs" id="vsTxt"></span>
       <button class="btn amber" id="startBtn" type="button">開始對戰 ▶</button>
@@ -445,7 +470,9 @@ button{touch-action:manipulation}
     <button class="act" id="ultBtn" type="button">必殺技<small id="ultSub">需 3 能量</small></button>
   </div>
 
-  <div class="log" id="log" aria-live="polite"></div>
+  <button class="btn" id="holdLog">長按查看出招紀錄</button>
+  <dialog id="historyBox" aria-label="出招紀錄"><h2>出招紀錄</h2><div class="log" id="log"></div><button class="btn" id="closeLog">關閉</button></dialog>
+  <dialog id="resultBox" aria-labelledby="winner"><small>BO3　系列賽結束</small><h2 id="winner"></h2><div id="finalScore"></div><button class="btn amber" id="again">再戰一局</button> <button class="btn" id="finish">結束</button><br><button class="btn" id="finalLog">長按查看出招紀錄</button></dialog>
 
 
   </section>
@@ -464,7 +491,7 @@ button{touch-action:manipulation}
         <li><b>選擇角色</b>：每隻怪獸是一張角色卡片，寫著定位、HP／ATK／DEF、必殺技傷害和擊倒回合數。點卡片就選定，也可以用下拉選單或隨機按鈕。選好按底部的<span class="k">「開始對戰 ▶」</span>，比分歸零開始三戰兩勝。在這頁換角色不會影響進行中的比賽。</li>
         <li><b>對戰</b>：輪流出招，HP 歸零就輸一局，按<span class="k">「開始下一局」</span>繼續，<b>先贏兩局奪冠</b>。上方有<span class="k">「← 換角色」</span>、<span class="k">「回首頁」</span>、<span class="k">「重新開局」</span>。</li>
       </ol>
-      <p class="note-s">畫面上方的「1 模式 → 2 角色 → 3 對戰」可以隨時切換頁面，手機的「返回」也能回上一頁。</p>
+      <p class="note-s">長按「出招紀錄」約半秒即可查看戰報。系列賽結束後可再戰一局或結束回首頁。</p>
 
       <h3>單人 vs 電腦</h3>
       <ul>
@@ -476,7 +503,7 @@ button{touch-action:manipulation}
 
       <h3>雙人同機</h3>
       <ul>
-        <li>選角頁先按<span class="k">「設定 P1」</span>或<span class="k">「設定 P2」</span>，再點卡片；也可以用兩個下拉選單或<span class="k">「隨機配對」</span>。勾選<span class="k">「禁止同角」</span>時，兩邊不能選同一隻。</li>
+        <li>左右兩區分別供 P1 和 P2 同時選角。點自己的怪獸即可，亦可展開詳細分析。</li>
         <li>把手機或平板放在兩人中間<b>輪流出招</b>：每局 P1 先手，一人一招。</li>
         <li>招式按鈕分左右兩組：<b>左邊 P1、右邊 P2</b>，各有普攻、防禦、必殺技。只有輪到的那組會亮起可以按（P1 藍框、P2 橘框），中間的箭頭指向輪到的人，腳下也會出現發光圓圈。</li>
         <li>選角卡片上的「擊倒競速」和「競速反轉」會預估誰先打倒誰，可以參考後再選角。</li>
@@ -891,15 +918,16 @@ let page = "mode";
 const PAGES = { mode: "pgMode", pick: "pgPick", battle: "pgBattle" };
 const modeName = m => m === "pve" ? "單人 vs 電腦" : "雙人同機";
 function goto(p, push = true) {
+  $("historyBox").close();$("resultBox").close();
   if (!PAGES[p]) p = "mode";
-  if (p === "battle" && !state) p = "pick";
+  if (p === "battle" && !state) p = "mode";
   if (p === "battle" && state.mode) mode = state.mode;
   if(page==="battle" && p!=="battle") cancelEffects();
   const changed = page !== p; page = p;
   for (const k in PAGES) $(PAGES[k]).hidden = k !== p;
   hideCard();
   if (push && location.hash !== "#" + p) { try { window.history.pushState({ page: p }, "", "#" + p); } catch (_) {} }
-  renderAll(); if (changed) window.scrollTo(0, 0); save(); if(p==="battle"){cpuTurn(); if(changed && innerWidth<650) requestAnimationFrame(()=>{if(page==="battle") document.querySelector(".turn").scrollIntoView({block:"start"});});}
+  renderAll(); if (changed) window.scrollTo(0, 0); save(); if(p==="battle"){cpuTurn(); if(changed) requestAnimationFrame(()=>{if(page==="battle") document.querySelector(".turn").scrollIntoView({block:"start"});});}
 }
 function renderPage() {
   document.querySelectorAll("[data-go]").forEach(b => { b.classList.toggle("on", b.dataset.go === page); if (b.dataset.go === "battle") b.disabled = !state; });
@@ -964,13 +992,13 @@ function renderBattle() {
   $("streakTxt").textContent = rec.streak > 0 ? `${sideName(rec.side)}（${rec.streak} 連勝）` : "無";
   $("bestTxt").textContent = rec.best;
   const cur = state.turn === 1 ? state.u1 : state.u2;
-  $("turnBanner").textContent = busy && state.roundOver ? "最後一擊…" : state.seriesOver ? `系列賽結束 — ${sideName(state.seriesWinner)} 奪冠（${state.wins1} : ${state.wins2}），點「再戰一場」`
+  $("turnBanner").textContent = busy && state.roundOver ? "最後一擊…" : state.seriesOver ? `系列賽結束 — ${sideName(state.seriesWinner)} 奪冠（${state.wins1} : ${state.wins2}），點「再戰一局」`
     : state.roundOver ? `第 ${state.round} 局已結束 — 點「開始下一局」`
     : busy && mode === "pve" && state.turn === 2 ? `電腦（${state.u2.name}）思考中…`
     : busy ? "出招中…"
     : mode === "pve" ? `單人 vs 電腦：輪到 P1（${state.u1.name}）出招` : `雙人同機：輪到 P${state.turn}（${cur.name}）出招`;
   $("nextBtn").hidden = busy || !state.roundOver;
-  $("nextBtn").textContent=state.seriesOver?"再戰一場":"開始下一局";
+  $("nextBtn").textContent=state.seriesOver?"再戰一局":"開始下一局";
   $("resetBtn").disabled=busy;
   const me = mode === "pve" ? state.u1 : cur;
   $("ultSub").textContent = `${me.ult}（耗 3）`;
@@ -1017,9 +1045,35 @@ function cardInner(c, opp) {
         <span class="opp ${f.flipped ? "flipped" : "same"}">${f.text}</span>
       </span>`;
 }
+$("pairTools").append($("randomBtn"),$("noMirror").parentElement);
+for(const side of [1,2]){
+ const grid=$("mini"+side);
+ for(const c of ROSTER){
+  const btn=document.createElement("button");
+  btn.dataset.id=c.id;btn.setAttribute("aria-label","P"+side+" "+c.name);
+  btn.innerHTML='<img loading="lazy" alt="" src="'+assetRoot+'images/'+c.id+'.webp">'+esc(c.name);
+  const select=()=>{if(!btn.disabled){pickTarget=side;choose(c.id)}};
+  btn.onclick=e=>{if(!e.pointerType || e.pointerType==="mouse")select()};
+  let origin;
+  btn.onpointerdown=e=>{if(e.pointerType!=="mouse")origin=e};
+  btn.onpointercancel=()=>origin=null;
+  btn.onpointerup=e=>{if(origin && origin.pointerId===e.pointerId && Math.hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)<14)select(); origin=null};
+  grid.append(btn);
+ }
+}
 function renderRoster() {
-  const pve = mode === "pve"; if (pve) pickTarget = 1;
+  const pve = mode === "pve"; if (pve) pickTarget = 1; else enforceMirror();
   const p1 = p1Select.value, p2 = pve ? "" : p2Select.value;
+  if($("analysisPanel").dataset.mode!==mode){
+    $("analysisPanel").dataset.mode=mode;$("analysisPanel").open=pve;
+  }
+  if(!pve)for(const side of [1,2]){
+    for(const btn of $("mini"+side).children){
+      btn.disabled=noMirror && btn.dataset.id===(side===1?p2:p1);
+      btn.setAttribute("aria-pressed",String(btn.dataset.id===(side===1?p1:p2)));
+    }
+    for(const opt of $("p"+side+"Select").options) opt.disabled=noMirror && opt.value===(side===1?p2:p1);
+  }else for(const opt of p1Select.options)opt.disabled=false;
   const otherId = pickTarget === 1 ? p2 : p1, opp = pve ? AVG : byId(otherId);
   $("pickP2Btn").hidden = pve; p2Select.hidden = pve;
   $("pgPick").classList.toggle("solo", pve); $("rosterTitle").textContent = pve ? "選擇你的角色（P1）" : "角色選取";
@@ -1062,6 +1116,12 @@ function renderPop() {
   }).join("")}</ul><div class="note">優勢＝對手擊倒我方所需回合 − 我方擊倒對手所需回合；擺盪＝全程防禦優勢 − 一般優勢。點按鈕可只顯示這些怪獸。</div>`;
 }
 function renderAll() {
+  if(page==="battle" && state?.seriesOver && !busy && !$("resultBox").open){
+    hideCard();$("historyBox").close();
+    $("winner").textContent=sideName(state.seriesWinner)+" · "+state["u"+state.seriesWinner].name+" 奪冠！";
+    $("finalScore").textContent=state.wins1+" : "+state.wins2;
+    $("resultBox").showModal();
+  }
   if(page==="battle" && state){renderBattle();renderLog();}
   if(page==="mode") renderTables();
   if(page==="pick") renderRoster();
@@ -1071,7 +1131,7 @@ function renderAll() {
 function choose(id) {
   const otherSel = pickTarget === 1 ? p2Select : p1Select, sel = pickTarget === 1 ? p1Select : p2Select;
   if (mode==="pvp" && noMirror && id === otherSel.value) return;
-  SND.tick(); sel.value = id; if(mode==="pvp") pickTarget=2; renderRoster(); renderPage(); save();
+  SND.tick(); sel.value = id;  renderRoster(); renderPage(); save();
 }
 function enforceMirror() {
   if (!noMirror || p1Select.value !== p2Select.value) return false;
@@ -1111,6 +1171,22 @@ function restart(){
 }
 $("nextBtn").onclick = ()=>state.seriesOver?restart():nextRound();
 $("resetBtn").onclick = restart;
+$("again").onclick=()=>{$("resultBox").close();restart()};
+$("finish").onclick=()=>{cancelEffects();state=null;goto("mode")};
+$("closeLog").onclick=()=>$("historyBox").close();
+for(const el of [$("holdLog"),$("finalLog")]){
+ let timer;
+ const stop=()=>clearTimeout(timer);
+ const start=()=>{stop();timer=setTimeout(()=>{
+   if(page==="battle" && el.getClientRects().length && !$("historyBox").open){
+     $("historyBox").showModal();logEl.scrollTop=0;
+   }
+ },500)};
+ el.oncontextmenu=e=>e.preventDefault();
+ el.onpointerdown=e=>{if(e.button===0)start()};
+ el.onkeydown=e=>{if([" ","Enter"].includes(e.key)&&!e.repeat)start()};
+ for(const event of ["pointerup","pointerleave","pointercancel","blur","keyup"])el.addEventListener(event,stop);
+}
 document.querySelectorAll(".pad .act").forEach(b => { b.onclick = () => sideInput(+b.dataset.side, b.dataset.move); });
 $("atkBtn").onclick = () => input("atk"); $("defBtn").onclick = () => input("def"); $("ultBtn").onclick = () => input("ult");
 $("sfxBtn").onclick = () => { sfxOn = !sfxOn; lsSet(SFX_KEY, sfxOn ? "1" : "0"); renderSfx();
@@ -1163,6 +1239,7 @@ document.addEventListener("keydown", e => {
   if (cardSide) { hideCard(); if (e.key === "Escape") return; }
   if (e.key === "Escape" && !$("exportModal").hidden) { $("exportModal").hidden = true; return; }
   if (e.key === "Escape" && !$("helpModal").hidden) { $("helpModal").hidden = true; $("helpBtn").focus(); return; }
+  if(document.querySelector("dialog[open]"))return;
   if (e.repeat || page !== "battle" || e.target.closest("input,select,textarea") || !$("exportModal").hidden || !$("helpModal").hidden) return;
   const k = e.key.toLowerCase(), MOVES = ["atk", "def", "ult"];
   if (["1", "2", "3"].includes(k)) input(MOVES[+k - 1]);                       // 數字鍵：目前輪到的玩家
