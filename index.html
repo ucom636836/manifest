@@ -340,6 +340,12 @@ dialog::backdrop{background:#020811cc}
 .stage .dmg.big{font-size:clamp(25px,4.2vw,52px)}
 @keyframes scoreUp{0%{transform:translate(-50%,4px) scale(.65)}18%{transform:translate(-50%,-10px) scale(1.1)}65%{opacity:1}100%{transform:translate(-50%,-46px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.stage .dmg{animation:none;opacity:1}.stage .field *,.stage .field{animation:none!important;transition:none!important}}
+.spell{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.heal{position:absolute;right:10%;top:25%;color:#74ffab;font-weight:900;text-shadow:0 2px 4px #001;background:#062b20;border-radius:8px;padding:1px 6px;z-index:8;pointer-events:none;animation:heal .7s ease-out both}
+@keyframes heal{to{transform:translateY(-18px);opacity:0}}
+#padArrow{font-size:17px}#turnBanner{font-variant-numeric:tabular-nums}
+#h1,#h2{position:relative}
+@media(max-width:520px){#turnBanner{font-size:13px}}
 </style>
 </head>
 <body>
@@ -359,7 +365,7 @@ dialog::backdrop{background:#020811cc}
     <h2 class="ptitle"><b>1</b>選擇對戰模式</h2>
     <div class="modes" role="group" aria-label="對戰模式">
       <button class="modecard" id="pveBtn" type="button"><span class="mi">🤖</span><strong>單人 vs 電腦</strong><small>你操作 P1，電腦自動出招</small><small class="mrec" id="recPve"></small></button>
-      <button class="modecard p2c" id="pvpBtn" type="button"><span class="mi">👥</span><strong>雙人同機</strong><small>兩人共用一台裝置，左右按鈕輪流出招</small><small class="mrec" id="recPvp"></small></button>
+      <button class="modecard p2c" id="pvpBtn" type="button"><span class="mi">👥</span><strong>雙人同機</strong><small>兩人共用一台裝置，左右按鈕各自回血後出招</small><small class="mrec" id="recPvp"></small></button>
     </div>
     <button class="btn amber cont" id="continueBtn" type="button" hidden></button>
     <div class="panels">
@@ -385,7 +391,7 @@ dialog::backdrop{background:#020811cc}
     <section class="pvp-only"><strong>P2</strong><select id="p2Select" aria-label="玩家 2 怪獸"></select><div class="mini" id="mini2"></div></section>
     </div>
   <div class="row" id="pairTools"></div>
-  <details id="analysisPanel"><summary>查看角色數值與對戰分析</summary><section class="roster" aria-label="角色選取">
+  <details id="analysisPanel"><summary>查看角色數值與對戰分析（估算不含回血）</summary><section class="roster" aria-label="角色選取">
     <div class="rhead">
       <div class="row">
         <strong id="rosterTitle">角色選取</strong>
@@ -514,11 +520,11 @@ dialog::backdrop{background:#020811cc}
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="row" style="justify-content:space-between"><strong id="helpTitle">操作說明</strong><button class="btn" id="helpClose" type="button">關閉</button></div>
     <div class="help">
-      <h3>遊戲流程：三個頁面</h3>
+      <h3>即時對戰｜出招後 1.6 秒回血 4%，即可再出招</h3>
       <ol>
         <li><b>選擇對戰模式</b>：點<span class="k">「單人 vs 電腦」</span>或<span class="k">「雙人同機」</span>，進入選角。這頁也有各怪獸勝率、最近 10 場紀錄、匯出 JSON／CSV 和清除戰績。有沒打完的比賽時，會出現<span class="k">「▶ 繼續上一場」</span>。</li>
         <li><b>選擇角色</b>：每隻怪獸是一張角色卡片，寫著定位、HP／ATK／DEF、必殺技傷害和擊倒回合數。點卡片就選定，也可以用下拉選單或隨機按鈕。選好按底部的<span class="k">「開始對戰 ▶」</span>，比分歸零開始三戰兩勝。在這頁換角色不會影響進行中的比賽。</li>
-        <li><b>對戰</b>：輪流出招，HP 歸零就輸一局，按<span class="k">「開始下一局」</span>繼續，<b>先贏兩局奪冠</b>。上方有<span class="k">「← 換角色」</span>、<span class="k">「回首頁」</span>、<span class="k">「重新開局」</span>。</li>
+        <li><b>對戰</b>：各自回血後出招，HP 歸零就輸一局，按<span class="k">「開始下一局」</span>繼續，<b>先贏兩局奪冠</b>。上方有<span class="k">「← 換角色」</span>、<span class="k">「回首頁」</span>、<span class="k">「重新開局」</span>。</li>
       </ol>
       <p class="note-s">長按「出招紀錄」約半秒即可查看戰報。系列賽結束後可再戰一局或結束回首頁。</p>
 
@@ -527,14 +533,14 @@ dialog::backdrop{background:#020811cc}
         <li>選角頁<b>只選你自己的 P1</b>。點卡片、用下拉選單，或按<span class="k">「隨機選 P1」</span>。</li>
         <li><b>電腦的怪獸在按「開始對戰」時隨機決定</b>，開賽前看不到，也不會和你同一隻。每場系列賽重抽，按「重新開局」也會重抽；同一場的三局是同一隻。抽到誰會寫在戰鬥紀錄第一行。</li>
         <li>電腦還沒決定，所以選角卡片上的傷害以十隻怪獸的平均數值估算。</li>
-        <li>每局 P1 先手，你出招後電腦會自動回擊。招式按鈕在畫面下方一排。</li>
+        <li>開局約 1.2 秒後電腦會主動攻擊。招式按鈕在畫面下方一排。</li>
       </ul>
 
       <h3>雙人同機</h3>
       <ul>
         <li>左右兩區分別供 P1 和 P2 同時選角。點自己的怪獸即可，亦可展開詳細分析。</li>
-        <li>把手機或平板放在兩人中間<b>輪流出招</b>：每局 P1 先手，一人一招。</li>
-        <li>招式按鈕分左右兩組：<b>左邊 P1、右邊 P2</b>，各有普攻、防禦、必殺技。只有輪到的那組會亮起可以按（P1 藍框、P2 橘框），中間的箭頭指向輪到的人，腳下也會出現發光圓圈。</li>
+        <li>把手機或平板放在兩人中間<b>各自回血後出招</b>：每次出招後 1.6 秒回復 4% 最大 HP，滿血也可再出招。雙方獨立計時，先按先判定。</li>
+        <li>招式按鈕分左右兩組：<b>左邊 P1、右邊 P2</b>，各有普攻、防禦、必殺技。亮起即可出招，不必等待對方。</li>
         <li>選角卡片上的「擊倒競速」和「競速反轉」會預估誰先打倒誰，可以參考後再選角。</li>
       </ul>
 
@@ -542,10 +548,10 @@ dialog::backdrop{background:#020811cc}
       <table>
         <tr><th>按鈕</th><th>效果</th><th>鍵盤（P1／P2）</th></tr>
         <tr><td>普攻</td><td>造成傷害，自己 +1 能量</td><td><kbd>A</kbd>／<kbd>J</kbd></td></tr>
-        <tr><td>防禦</td><td>擋下對手<b>下一次</b>攻擊的 60% 傷害，自己 +1 能量。輪到你再出招時防禦就解除。</td><td><kbd>S</kbd>／<kbd>K</kbd></td></tr>
+        <tr><td>防禦</td><td>擋下對手<b>下一次</b>攻擊的 60% 傷害，自己 +1 能量。自己再出招時防禦就解除。</td><td><kbd>S</kbd>／<kbd>K</kbd></td></tr>
         <tr><td>必殺技</td><td>需要 3 格能量，傷害約普攻的 2 倍以上，並穿透對手一部分防禦力；用完能量歸零。被防禦時一樣只受 40% 傷害。</td><td><kbd>D</kbd>／<kbd>L</kbd></td></tr>
       </table>
-      <p class="note-s">數字鍵 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 一律給目前輪到的玩家；單人模式只用 P1 的按鍵。鍵盤只在對戰頁有作用。出招動畫播完前按鈕會暫時鎖住。</p>
+      <p class="note-s">數字鍵 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 控制 P1；單人模式只用 P1 的按鍵。鍵盤只在對戰頁有作用。出招動畫播完前按鈕會暫時鎖住。</p>
 
       <h3>對戰畫面</h3>
       <ul>
@@ -707,7 +713,7 @@ function initSeries() {
   cancelEffects(); resetClear();
   if (mode === "pve") rollCpu();
   const u = units();
-  state = { ...u, mode, wins1:0, wins2:0, round:1, turn:1, roundOver:false, seriesOver:false, seriesWinner:null,
+  state = { ...u, mode, wins1:0, wins2:0, round:1,  roundOver:false, seriesOver:false, seriesWinner:null,
     logs:[mode === "pve" ? `單人 vs 電腦 BO3 開始：電腦隨機選出「${u.u2.name}」，${u.u1.name} VS ${u.u2.name}` : `雙人同機 BO3 開始：${u.u1.name} VS ${u.u2.name}`] };
   shownHp[1] = shownHp[2] = null; renderAll(); save(); roundIntro();
 }
@@ -719,7 +725,7 @@ function nextRound() {
   if (busy || !state || !state.roundOver || state.seriesOver) return;
   cancelEffects();
   p1Select.value=state.u1.id; p2Select.value=state.u2.id;
-  Object.assign(state, units(), { round: state.round + 1, turn: 1, roundOver: false });
+  Object.assign(state, units(), { round: state.round + 1,  roundOver: false });
   pushLog(`── 第 ${state.round} 局開始 ──`); shownHp[1] = shownHp[2] = null; renderAll(); save(); roundIntro();
 }
 function recordSeries(w) {
@@ -778,7 +784,9 @@ const buzz = p => { if (sfxOn) try { navigator.vibrate?.(p); } catch (_) {} };
 function renderSfx() { const b = $("sfxBtn"); b.setAttribute("aria-pressed", String(sfxOn)); b.textContent = `音效・震動：${sfxOn ? "開" : "關"}`; }
 let epoch = 0, stopMovie = null;
 function cancelEffects() {
-  epoch++; busy = false;
+  epoch++; busy = false;activeMoves=0;cinematic=false;cpuTurn();
+  document.querySelectorAll(".spell,.heal").forEach(e=>e.remove());
+  for(const id of ["pw1","pw2"])$(id).getAnimations().filter(a=>a.id==="special").forEach(a=>a.cancel());
   fxTimers.forEach(id=>clearTimeout(id));fxTimers.clear();
   document.querySelectorAll(".stage .burst,.stage .chargeOrb,.stage .spark").forEach(e=>e.remove());
   for(const id of ["c1","c2","beam","arenaField"])$(id).classList.remove("strike","hit","flash","impact","go","jolt","heavy");
@@ -860,6 +868,123 @@ function playMovie(m) {
   });
 }
 /* 出招動畫：回傳毫秒數，或（播放對撞動畫時）回傳 Promise；命中那一刻才更新 HP 顯示 */
+function signature(ev){
+ const key=ev.aid,side=ev.att;
+ const tones={
+  embraspine:["sawtooth",95,310,1,0.49,170],
+  trihydra:["square",1600,110,3,.13,3200],
+  lumimoth:["sine",740,1480,6,.13,6500],
+  ironwyrm:["triangle",2280,890,5,.17,4100],
+  crystalord:["sine",523,1046,4,.22,5900],
+  galewing:["sine",190,2300,1,.57,1500],
+  spikeshell:["triangle",148,45,5,.11,240],
+  abyssweb:["square",570,120,4,.085,4600],
+  dustdemon:["sawtooth",1020,75,7,.07,2900],
+  islandape:["sine",135,29,2,.31,65]
+ };
+ const [wave,lo,hi,n,dur,hz]=tones[key];
+ const count=n;
+ for(let k=0;k<count;k++){
+  const t=k*.48/count,f=lo*(key==="crystalord"?[1,1.25,1.5,2][k]:1+k*.045);
+  tone(wave,f,hi,dur,wave==="square"?.038:.09,t);
+  if(["trihydra","spikeshell","islandape"].includes(key))noise(.115,.22,t+.045,hz);
+ }
+ if(["embraspine","galewing","dustdemon"].includes(key))noise(.57,.19,0,hz);
+ if(reduceMotion)return;
+ const field=$("arenaField"),cv=document.createElement("canvas");
+ cv.className="spell";cv.setAttribute("aria-hidden","true");cv.dataset.spell=key;
+ const w=field.clientWidth,h=field.clientHeight,dpr=Math.min(devicePixelRatio,1.5);
+ cv.width=w*dpr;cv.height=h*dpr;field.append(cv);setTimeout(()=>cv.remove(),1050);
+ const c=cv.getContext("2d");if(!c){cv.remove();return}
+ c.scale(dpr,dpr);if(side===2){c.translate(w,0);c.scale(-1,1)}
+ const a=w*.34,b=w*.67,y=h-$("c"+side).offsetHeight*.47,R=Math.min(h*.32,w*.16),tau=2*Math.PI;
+ const ink=ev.color,start=performance.now(),token=epoch;
+ const line=(pts,col,width=2,close=false)=>{
+  c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(close)c.closePath();
+  c.strokeStyle=col;c.lineWidth=width;c.stroke()
+ };
+ const dot=(x,y,r,col)=>{c.beginPath();c.arc(x,y,Math.max(.1,r),0,tau);c.fillStyle=col;c.fill()};
+ const polar=(x,y,r,t)=>[x+r*Math.cos(t),y+r*Math.sin(t)];
+ const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+ const body=$("pw"+side),dir=side===1?1:-1;
+ if(["galewing","spikeshell","islandape"].includes(key)&&body.animate){
+  const pose=key==="galewing"?[.06,-.46,-15,.44,-.02,12]:key==="spikeshell"?[.08,0,95,.43,0,360]:[-.05,-.22,-12,.32,.02,10];
+  const frame=(i,offset)=>({offset,transform:"translate("+dir*pose[i]*100+"%,"+pose[i+1]*100+"%) rotate("+dir*pose[i+2]+"deg)"});
+  const motion=body.animate([{transform:"none"},frame(0,.36),frame(3,.68),{transform:"none"}],{duration:880,easing:"linear"});
+  motion.id="special";
+ }
+ function paint(now){
+  if(token!==epoch||!cv.isConnected)return;
+  const p=Math.max(0,(now-start)/600);if(p>=1.5){cv.remove();return}
+  const q=Math.min(1,p),x=a+(b-a)*q,fade=Math.min(1,(1.5-p)*2);
+  c.clearRect(0,0,w,h);c.globalAlpha=fade;c.globalCompositeOperation="lighter";c.lineCap="round";
+  switch(key){
+   case "embraspine":
+    for(let i=0;i<55;i++){
+     const f=(i*.618+p*1.7)%1,dx=(x-a)*f;
+     dot(a+dx,y+Math.sin(i*41+p*8)*R*(.04+.42*f)-R*f*f*.18,R*(.06+.17*f),i%3?"#0088ff55":"#8fffff77")
+    }break;
+   case "trihydra":
+    for(let j=0;j<3;j++){
+     const u=p-j*.31;if(u<0||u>.72)continue;
+     const end=b+(j-1)*R*.5;
+     const bolt=seq(12,i=>[end+(j-1)*R*(1-i/11)+(i&&i<11?Math.sin(i*46+Math.floor(p*15))*R*.23:0),i*y/11]);
+     line(bolt,"#ffbd1b88",9);line(bolt,"#fffde1",2.4);
+     line([bolt[4],polar(...bolt[4],R*.34,.85),polar(...bolt[4],R*.6,1.15)],ink);
+    }break;
+   case "lumimoth":
+    for(let i=0;i<52;i++){
+     const t=i*2.4+p*8,r=R*(.24+.7*(i%11)/11);
+     const px=x+r*Math.cos(t),py=y+r*Math.sin(t)*.75;
+     dot(px,py,R*.039,i%2?"#ffbd43":"#fffbb3");line([[px,py],polar(px,py,R*.14,t-1.5)],"#ffd35b88",1.5)
+    }break;
+   case "ironwyrm":
+    for(let i=0;i<9;i++){
+     const l=R*Math.min(1,Math.max(0,p*4-i*.39))*(.55+(i%3)*.19),xx=b+R*(i-4)*.22;
+     const tip=[xx+R*(i-4)*.045,y+R*.53-l*1.5];
+     const poly=[[xx-R*.13,y+R*.53],tip,[xx+R*.13,y+R*.53]];
+     line(poly,"#a2faff",2,true);c.fillStyle="#359aff66";c.fill();line([tip,[xx,y+R*.48]],"#fff",1)
+    }break;
+   case "crystalord":
+    for(let j=-1;j<=1;j++){
+     const o=y+j*R*.64,r=R*.15;
+     line([[a-r,o],[a,o-r*1.45],[a+r,o],[a,o+r*1.45]],ink,3,true);
+     const f=Math.min(1,Math.max(0,(p-.32)*1.5));
+     const ray=[[a,o],[a+(b-a)*f,o+(y-o)*f]];
+     line(ray,["#9676ff88","#00ddee88","#ff80c888"][j+1],8);line(ray,"#ffffff",1.8)
+    }break;
+   case "galewing":
+    for(let j=-3;j<=3;j++){
+     const f=q*q,xx=a+(b-a)*f,yy=y-R*(1-f);
+     line([[xx-R*.82,yy-R*.48+j*5],[xx,yy+j*4]],j%2?"#ff5329":"#ffe0a4",j?2:5)
+    }break;
+   case "spikeshell":
+    line(seq(28,i=>polar(x,y,R*(i%2?.53:.83),i*tau/28+p*7)),"#ffce77",3,true);
+    for(let i=0;i<14;i++)dot(x-i*R*.065,y+R*(.48+.1*Math.sin(i+p*8)),R*.09,"#c49c7044");break;
+   case "abyssweb":
+    for(let i=0;i<10;i++)line([[b,y],polar(b,y,q*R,i*tau/10)],"#f7dfffbb",1.6);
+    for(let j=1;j<=5;j++)line(seq(20,i=>polar(b,y,R*q*j/5*(i%2?.8:1),i*tau/20)),"#df92ffaa",1.5,true);
+    line([[a,y],[b,y]],"#f4d6ff88");break;
+   case "dustdemon":
+    for(let i=0;i<70;i++){
+     const t=i*2.4+p*5,r=R*(1-q)*(i%13)/11;
+     const pt=polar(x,y,r,t);dot(...pt,1+i%3,i%3?"#bc42ef":"#fed6ff");
+     if(p>.83)line([pt,polar(b,y,R*(p-.83)*1.6,t)],"#ca45ff55",1)
+    }break;
+   case "islandape":
+    if(p>.73)for(let i=0;i<9;i++){
+     const t=i*tau/9,l=R*(p-.73)*2.1;
+     line([[b,y],polar(b,y,l*.45,t+.18),polar(b,y,l*.72,t-.12),polar(b,y,l,t)],"#ffb338",3);
+     dot(...polar(b,y,l,t),R*.045,"#fff6bb")
+    }
+    else for(let i=0;i<3;i++)line([[a+i*7,y-R*.9],[x+i*7,y-R*.9+R*p]],"#ffb64099",4);
+    break;
+  }
+  requestAnimationFrame(paint)
+ }
+ requestAnimationFrame(paint)
+}
+
 function play(ev) {
   clearCallouts();
   const st = document.querySelector(".stage"), atk = $("c" + ev.att), tgt = ev.att === 1 ? 2 : 1;
@@ -892,23 +1017,19 @@ function play(ev) {
   };
   const normal = () => {
     const lead = ult ? 600 : 160;
+    if(ult)signature(ev);
     if (ult && !reduceMotion) {
-      pulse(ev.att,"chargeOrb",ev.color,470); SND.charge();
+      st.querySelectorAll(".cut").forEach(e=>e.remove());
       const c = document.createElement("div"); c.className = "cut"; c.style.setProperty("--c", ev.color + "cc");
       c.innerHTML = `<b>${esc(ev.ult)}</b><span>${esc(ev.name)} 必殺技</span>`; st.appendChild(c); setTimeout(() => c.remove(), 480);
-      later(460, () => {
-        const b = $("beam"); b.style.top=(atk.offsetTop+atk.offsetHeight*.5-6)+"px"; b.style.setProperty("--fx",ev.color); b.style.background = `linear-gradient(${ev.color},white 45% 55%,${ev.color})`;
-        b.style.left = "36%"; b.style.right = "36%"; b.style.transformOrigin = ev.att === 1 ? "left" : "right";
-        retrigger(b, "go", 440);
-      });
     } else {retrigger(atk,"strike",380);if(!reduceMotion)noise(.105,.085,.05,1400);}
     later(lead, impact);
     return lead + post;
   };
   const m = clashFor(ev);
   if (!m || reduceMotion) return normal(); const token=epoch;
-  state.clashShown = true;
-  return playMovie(m).then(ok => token!==epoch ? undefined : new Promise(r => { if (ok) { impact(); later(post, r); } else later(normal(), r); }));
+  state.clashShown = true; cinematic=true;
+  return playMovie(m).then(ok => token!==epoch ? undefined : new Promise(r => { cinematic=false;later(normal(), r); }));
 }
 function act(i, type) {
   const a = i === 1 ? state.u1 : state.u2, d = i === 1 ? state.u2 : state.u1, who = `${sideName(i)}（${a.name}）`;
@@ -924,6 +1045,7 @@ function act(i, type) {
     const dmg = calcDmg(a, d, 1.8, true); d.hp = Math.max(0, d.hp - dmg); a.en = 0; ev.dmg = dmg;
     pushLog(`第${state.round}局 ${who} 發動「${a.ult}」造成 ${dmg} 傷害${ev.blocked ? "（被格擋）" : ""}`);
   } else return 0;
+  if(type!=="def")d.guard=false;
   if (d.hp <= 0) {
     ev.ko = true; state.roundOver = true; i === 1 ? state.wins1++ : state.wins2++;
     pushLog(`第 ${state.round} 局結束：${who} 拿下一勝（${state.wins1} : ${state.wins2}）`);
@@ -940,28 +1062,47 @@ function after(x,f) {
   if(x && typeof x.then==="function") x.then(()=>{if(token===epoch) f();});
   else later(x,f);
 }
-function cpuTurn(){
-  if(page!=="battle" || busy || mode!=="pve" || state.turn!==2 || state.roundOver || state.seriesOver) return;
-  busy=true; renderBattle();
-  later(260,()=>{
-    const duration=act(2,aiPick());
-    if(!state.roundOver) state.turn=1;
-    renderAll(); save();
-    after(duration,()=>{busy=false;renderAll();});
-  });
+const RECOVERY=1600;
+let cpuAt=0, cinematic=false, activeMoves=0, lastTick=0;
+function ready(i){return !cinematic && !state["u"+i].rest}
+function statusOf(i){
+ const u=state["u"+i];
+ return (i===1?"P1":mode==="pve"?"電腦":"P2")+(u.rest?" 回血 "+(Math.ceil(u.rest/100)/10).toFixed(1)+"s":" 可出招");
 }
-/* 雙人同機：只有輪到的那一邊按鈕／按鍵有效 */
-function sideInput(side, type) { if (!state || (mode === "pvp" && state.turn !== side)) return; input(type); }
-function input(type) {
-  if (!state || busy || state.roundOver || state.seriesOver) return;
-  if (mode === "pve" && state.turn !== 1) return;
-  const actor = state.turn, me = actor === 1 ? state.u1 : state.u2;
-  if (type === "ult" && me.en < 3) return;
-  const ms = act(actor, type);
-  if (!state.roundOver) state.turn = actor === 1 ? 2 : 1;   // 先換手並存檔，重新整理也不會多出一手
-  busy = true; renderAll(); save();
-  after(ms,()=>{busy=false;cpuTurn();if(!busy) renderAll();});
+function cpuTurn(){lastTick=performance.now();cpuAt=1200}
+function sideInput(i,type){if(i===1||mode==="pvp")input(type,i)}
+function input(type,i=1){
+ if(!state||page!=="battle"||state.roundOver||state.seriesOver||!ready(i)||document.hidden||!$("helpModal").hidden||document.querySelector("dialog[open]"))return;
+ const u=state["u"+i];if(type==="ult"&&u.en<3)return;
+ u.rest=RECOVERY;activeMoves++;busy=true;
+ const ms=act(i,type);
+ renderAll();save();
+ after(ms,()=>{busy=--activeMoves>0;renderAll();save()});
 }
+setInterval(()=>{
+ const now=performance.now(),dt=Math.min(180,now-lastTick);lastTick=now;
+ if(page!=="battle"||!state||state.roundOver||cinematic||document.hidden||!$("helpModal").hidden||document.querySelector("dialog[open]"))return;
+ let dirty=false,changed=false;
+ for(const i of [1,2]){
+  const u=state["u"+i];if(!u.rest)continue;
+  const old=Math.ceil(u.rest/100);
+  u.rest=Math.max(0,u.rest-dt);
+  if(old!==Math.ceil(u.rest/100))dirty=true;
+  if(!u.rest){
+   const amount=Math.min(u.maxHp-u.hp,Math.round(.04*u.maxHp));
+   u.hp+=amount;changed=true;
+   if(amount){
+    const tag=document.createElement("span");tag.className="heal";tag.textContent="+"+amount;
+    $("h"+i).append(tag);setTimeout(()=>tag.remove(),700);
+    pushLog(sideName(i)+" 回復 "+amount+" HP");
+   }
+   if(i===2)cpuAt=240+Math.random()*310;
+  }
+ }
+ if(dirty)renderBattle();
+ if(changed){renderLog();save()}
+ if(mode==="pve"&&ready(2)&&(cpuAt-=dt)<=0)input(aiPick(),2);
+},80);
 function setMode(m) { SND.tick(); pickTarget=1; mode = m; goto("pick"); }
 
 /* ---------- 分頁：1 模式 → 2 角色 → 3 對戰 ---------- */
@@ -1027,7 +1168,7 @@ function renderBattle() {
     $("hp" + i + "Bar").style.width = `${r * 100}%`; $("hp" + i + "Lag").style.width = `${r * 100}%`; $("hp" + i + "Bar").style.backgroundColor = hpColor(r);
     $("hpWrap" + i).classList.toggle("low", hp > 0 && r <= .25);
     $("en" + i + "Bar").style.width = `${u.en / 3 * 100}%`; $("enWrap" + i).classList.toggle("full", u.en >= 3);
-    const c = $("c" + i); c.classList.toggle("cur", !state.roundOver && !state.seriesOver && state.turn === i); c.classList.toggle("guard", !!u.guard); c.classList.toggle("down", hp <= 0);
+    const c = $("c" + i); c.classList.toggle("cur", !state.roundOver && !state.seriesOver && ready(i)); c.classList.toggle("guard", !!u.guard); c.classList.toggle("down", hp <= 0);
     const key = u.id;
     if ((i === 1 ? shown1 : shown2) !== key) { $("art" + i).innerHTML = art(u.id, "portrait"); i === 1 ? shown1 = key : shown2 = key; }
     $("art" + i).classList.toggle("flip", needFlip(u.id, i));
@@ -1041,18 +1182,15 @@ function renderBattle() {
   const rec = records[mode];
   $("streakTxt").textContent = rec.streak > 0 ? `${sideName(rec.side)}（${rec.streak} 連勝）` : "無";
   $("bestTxt").textContent = rec.best;
-  const cur = state.turn === 1 ? state.u1 : state.u2;
   $("turnBanner").textContent = busy && state.roundOver ? "最後一擊…" : state.seriesOver ? `系列賽結束 — ${sideName(state.seriesWinner)} 奪冠（${state.wins1} : ${state.wins2}），點「再戰一局」`
     : state.roundOver ? `第 ${state.round} 局已結束 — 點「開始下一局」`
-    : busy && mode === "pve" && state.turn === 2 ? `電腦（${state.u2.name}）思考中…`
-    : busy ? "出招中…"
-    : mode === "pve" ? `單人 vs 電腦：輪到 P1（${state.u1.name}）出招` : `雙人同機：輪到 P${state.turn}（${cur.name}）出招`;
+    : cinematic?"必殺對撞":statusOf(1)+"　｜　"+statusOf(2);
   $("nextBtn").hidden = busy || !state.roundOver;
   $("nextBtn").textContent=state.seriesOver?"再戰一局":"開始下一局";
   $("resetBtn").disabled=busy;
-  const me = mode === "pve" ? state.u1 : cur;
+  const me=state.u1;
   $("ultSub").textContent = `${me.ult}（耗 3）`;
-  const locked = state.roundOver || state.seriesOver || busy;
+  const locked=state.roundOver||state.seriesOver||!ready(1);
   $("atkBtn").disabled = locked; $("defBtn").disabled = locked; $("ultBtn").disabled = locked || me.en < 3;
   $("ultBtn").classList.toggle("ready", !locked && me.en >= 3);
   const pvp = mode === "pvp";
@@ -1060,15 +1198,14 @@ function renderBattle() {
   if (pvp) {
     const live = !state.roundOver && !state.seriesOver;
     for (const i of [1, 2]) {
-      const u = i === 1 ? state.u1 : state.u2, mine = live && !busy && state.turn === i, can = mine && !busy;
+      const u = i === 1 ? state.u1 : state.u2, mine=live&&ready(i),can=mine;
       $("pad" + i).classList.toggle("on", mine);
       $("padName" + i).textContent = u.name; $("padUlt" + i).textContent = `${u.ult}（耗 3）`;
       $("pad" + i).querySelectorAll(".act").forEach(b => { b.disabled = !can || (b.dataset.move === "ult" && u.en < 3); });
       $("pad" + i).querySelector(".a-ult").classList.toggle("ready", can && u.en >= 3);
     }
-    $("padMid").classList.toggle("p2", state.turn === 2);
-    $("padArrow").textContent = busy ? "·" : !live ? "—" : state.turn === 1 ? "◀" : "▶";
-    $("padTurn").textContent = busy ? "出招中" : !live ? "結束" : `輪到 P${state.turn}`;
+    $("padArrow").textContent="VS";
+    $("padTurn").textContent=live?"即時":"結束";
   }
 }
 function renderTables() {
@@ -1292,7 +1429,7 @@ document.addEventListener("keydown", e => {
   if(document.querySelector("dialog[open]"))return;
   if (e.repeat || page !== "battle" || e.target.closest("input,select,textarea") || !$("exportModal").hidden || !$("helpModal").hidden) return;
   const k = e.key.toLowerCase(), MOVES = ["atk", "def", "ult"];
-  if (["1", "2", "3"].includes(k)) input(MOVES[+k - 1]);                       // 數字鍵：目前輪到的玩家
+  if (["1", "2", "3"].includes(k)) input(MOVES[+k - 1]);                       // 數字鍵：P1
   else if ("asd".includes(k) && k.length === 1) sideInput(1, MOVES["asd".indexOf(k)]);   // P1：A／S／D
   else if ("jkl".includes(k) && k.length === 1 && mode === "pvp") sideInput(2, MOVES["jkl".indexOf(k)]);   // P2：J／K／L
 });
@@ -1341,7 +1478,7 @@ function boot(data) {
   const s = d?.state;
   if (s && s.u1 && s.u2 && ROSTER.some(m => m.id === s.u1.id) && ROSTER.some(m => m.id === s.u2.id) && Array.isArray(s.logs)) {
     state = s; if (!state.mode) state.mode = mode;
-    if(state.turn!==2) state.turn=1;
+    delete state.turn;
   } else state = null;
   goto("mode", false);
   try { window.history.replaceState({ page }, "", "#" + page); } catch (_) {}
