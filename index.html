@@ -346,6 +346,18 @@ dialog::backdrop{background:#020811cc}
 #padArrow{font-size:17px}#turnBanner{font-variant-numeric:tabular-nums}
 #h1,#h2{position:relative}
 @media(max-width:520px){#turnBanner{font-size:13px}}
+#helpModal .help{overscroll-behavior:contain;padding-right:3px}
+.help .quick{padding:12px;background:#122d43;border-radius:12px;border:1px solid #295577}
+.help .quick b{color:#95edcd;font-size:17px}
+.help p{margin:6px 0 10px}
+.help summary{color:#a5d5ff;font-weight:800;min-height:46px}
+.help details{border-bottom:1px solid #304054}
+.help table :is(th,td){text-align:left;padding:6px 3px}
+.help table th:first-child{width:3.8em}
+.help table th:nth-child(n+3){width:3em}
+.help .moves{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:5px}
+.help .moves li{background:#101f31;border-radius:9px;padding:8px}
+.help .moves small{color:#bad0e6}
 </style>
 </head>
 <body>
@@ -520,59 +532,35 @@ dialog::backdrop{background:#020811cc}
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="row" style="justify-content:space-between"><strong id="helpTitle">操作說明</strong><button class="btn" id="helpClose" type="button">關閉</button></div>
     <div class="help">
-      <h3>即時對戰｜出招後 1.6 秒回血 4%，即可再出招</h3>
-      <ol>
-        <li><b>選擇對戰模式</b>：點<span class="k">「單人 vs 電腦」</span>或<span class="k">「雙人同機」</span>，進入選角。這頁也有各怪獸勝率、最近 10 場紀錄、匯出 JSON／CSV 和清除戰績。有沒打完的比賽時，會出現<span class="k">「▶ 繼續上一場」</span>。</li>
-        <li><b>選擇角色</b>：每隻怪獸是一張角色卡片，寫著定位、HP／ATK／DEF、必殺技傷害和擊倒回合數。點卡片就選定，也可以用下拉選單或隨機按鈕。選好按底部的<span class="k">「開始對戰 ▶」</span>，比分歸零開始三戰兩勝。在這頁換角色不會影響進行中的比賽。</li>
-        <li><b>對戰</b>：各自回血後出招，HP 歸零就輸一局，按<span class="k">「開始下一局」</span>繼續，<b>先贏兩局奪冠</b>。上方有<span class="k">「← 換角色」</span>、<span class="k">「回首頁」</span>、<span class="k">「重新開局」</span>。</li>
-      </ol>
-      <p class="note-s">長按「出招紀錄」約半秒即可查看戰報。系列賽結束後可再戰一局或結束回首頁。</p>
-
-      <h3>單人 vs 電腦</h3>
-      <ul>
-        <li>選角頁<b>只選你自己的 P1</b>。點卡片、用下拉選單，或按<span class="k">「隨機選 P1」</span>。</li>
-        <li><b>電腦的怪獸在按「開始對戰」時隨機決定</b>，開賽前看不到，也不會和你同一隻。每場系列賽重抽，按「重新開局」也會重抽；同一場的三局是同一隻。抽到誰會寫在戰鬥紀錄第一行。</li>
-        <li>電腦還沒決定，所以選角卡片上的傷害以十隻怪獸的平均數值估算。</li>
-        <li>開局約 1.2 秒後電腦會主動攻擊。招式按鈕在畫面下方一排。</li>
-      </ul>
-
-      <h3>雙人同機</h3>
-      <ul>
-        <li>左右兩區分別供 P1 和 P2 同時選角。點自己的怪獸即可，亦可展開詳細分析。</li>
-        <li>把手機或平板放在兩人中間<b>各自回血後出招</b>：每次出招後 1.6 秒回復 4% 最大 HP，滿血也可再出招。雙方獨立計時，先按先判定。</li>
-        <li>招式按鈕分左右兩組：<b>左邊 P1、右邊 P2</b>，各有普攻、防禦、必殺技。亮起即可出招，不必等待對方。</li>
-        <li>選角卡片上的「擊倒競速」和「競速反轉」會預估誰先打倒誰，可以參考後再選角。</li>
-      </ul>
-
-      <h3>三個招式</h3>
-      <table>
-        <tr><th>按鈕</th><th>效果</th><th>鍵盤（P1／P2）</th></tr>
-        <tr><td>普攻</td><td>造成傷害，自己 +1 能量</td><td><kbd>A</kbd>／<kbd>J</kbd></td></tr>
-        <tr><td>防禦</td><td>擋下對手<b>下一次</b>攻擊的 60% 傷害，自己 +1 能量。自己再出招時防禦就解除。</td><td><kbd>S</kbd>／<kbd>K</kbd></td></tr>
-        <tr><td>必殺技</td><td>需要 3 格能量，傷害約普攻的 2 倍以上，並穿透對手一部分防禦力；用完能量歸零。被防禦時一樣只受 40% 傷害。</td><td><kbd>D</kbd>／<kbd>L</kbd></td></tr>
-      </table>
-      <p class="note-s">數字鍵 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 控制 P1；單人模式只用 P1 的按鍵。鍵盤只在對戰頁有作用。出招動畫播完前按鈕會暫時鎖住。</p>
-
-      <h3>對戰畫面</h3>
-      <ul>
-        <li><b>長按上方的怪獸或名牌</b>（約半秒），會跳出那隻怪獸的角色卡片：數值、必殺、擊倒預估和本局 HP／能量。<b>再按一下</b>畫面任何地方就收起，這一下不會誤出招；鍵盤按 Esc 也能收起。</li>
-        <li>能量滿 3 格時，能量條和必殺技按鈕會發光。HP 剩 25% 以下血條會閃爍。</li>
-        <li>焰脊巨龍對三首金雷龍時，一方發必殺、對手能量也滿，會播放一次「必殺對撞」動畫（每場一次，可按「跳過」）。</li>
-      </ul>
-
-      <h3>小技巧</h3>
-      <ul>
-        <li>對手能量滿 3 格時，先按「防禦」可以把他的必殺技傷害壓到 4 成。</li>
-        <li>對手剛用完必殺、能量歸零時，是放心進攻的好時機。</li>
-      </ul>
-
-      <h3>紀錄與設定</h3>
-      <ul>
-        <li>比分列顯示「目前連勝：P1（2 連勝）」和最高連勝。單人和雙人的連勝分開計算；各怪獸勝率與最近 10 場紀錄兩種模式一起統計。</li>
-        <li>「音效・震動」可以開關聲音和手機震動（iPhone 不支援網頁震動）。</li>
-        <li>進度和戰績自動存在這台裝置上，重新開啟會先顯示模式選單，按「繼續上一場」即可接著玩。</li>
-        <li>遊戲不使用離線快取，每次打開都是最新版本，<b>需要網路</b>。可以用瀏覽器的「加到主畫面」當成 App 開啟。</li>
-      </ul>
+      <div class="quick"><b>看到「可出招」就能攻擊</b>
+      <p>雙方獨立計時，可以同時操作。每次出招後等 <strong>1.6 秒</strong>，回復最大血量的 <strong>4%</strong> 就能再出招。滿血也要等倒數結束。</p>
+      <span class="k">新手試試　普攻 → 防禦 → 普攻 → 必殺技</span></div>
+      <details open><summary>怎麼出招？</summary>
+      <p>點下方亮起的招式，或按對應按鍵。普攻和防禦各累積 1 格能量，最多 3 格。</p>
+      <table><tr><th>招式</th><th>效果</th><th>P1</th><th>P2</th></tr>
+      <tr><td>普攻</td><td>立即攻擊</td><td>A／1</td><td>J</td></tr>
+      <tr><td>防禦</td><td>下次受擊減傷 60%</td><td>S／2</td><td>K</td></tr>
+      <tr><td>必殺技</td><td>消耗 3 格，穿透部分防禦力</td><td>D／3</td><td>L</td></tr></table>
+      <p>防禦能擋必殺技。要在對手出招前按下，受擊一次或自己再次出招後就會解除。雙方接近同時出招時，依遊戲收到指令的先後順序判定。</p>
+      </details>
+      <details><summary>單人、雙人與選角</summary>
+      <p><b>單人 vs 電腦</b>　只選 P1，按「開始對戰」後會隨機配對不同的怪獸。電腦約在開局 1.2 秒後主動出招，之後也會自己攻擊。</p>
+      <p><b>雙人同機</b>　左側 P1、右側 P2。兩人可同時點自己的怪獸，也能用下拉選單或「隨機配對」。勾選「禁止同角」可避免選到同一隻。平板上每人各有一排三個招式。</p>
+      <p>選角分析的「回合」指估計出招次數，不計回血和出招時間。單人模式以十隻怪獸的平均值估算對手。</p></details>
+      <details><summary>十隻怪獸的必殺技與音效</summary>
+      <p>能量滿 3 格後，等「可出招」亮起再按必殺技。冰晶、蛛網等特效只表現招式，沒有額外的凍結或定身效果。</p>
+      <ul class="moves"><li><b>焰脊巨龍</b>　蒼焰吐息<br><small>蒼藍火焰向前擴散，伴隨低沉的呼嘯聲</small></li><li><b>三首金雷龍</b>　三重雷擊<br><small>三道金雷接連落下，響起短促的雷鳴</small></li><li><b>鱗光天蛾</b>　鱗粉風暴<br><small>金色鱗粉旋繞，高音逐步上揚</small></li><li><b>鋼甲機龍</b>　零度冷凍砲<br><small>冰晶從腳下刺出，伴隨清脆的冷凍聲</small></li><li><b>星晶魔龍</b>　晶簇光束<br><small>三色晶光匯聚，和弦逐層疊加</small></li><li><b>赤翼風神</b>　音爆俯衝<br><small>赤翼高速俯衝，響起破風聲</small></li><li><b>棘甲背龍</b>　尖刺翻滾<br><small>翻滾撞擊，帶出連串低音</small></li><li><b>深淵巨蛛</b>　天羅絲網<br><small>蛛網向外張開，伴隨短促的彈絲聲</small></li><li><b>微塵甲魔</b>　微塵光線<br><small>微粒聚攏後炸開，響起電子脈衝</small></li><li><b>島嶼巨猿</b>　雷霆巨拳<br><small>躍起重擊地面，伴隨低沉的雙重撞擊</small></li></ul>
+      <p><b>必殺對撞</b>　焰脊巨龍對上三首金雷龍時，雙方能量都滿且一方施放必殺技，就會觸發影片。每場系列賽最多一次。播放時雙方暫停，按「跳過」仍會施放招式。開啟系統的減少動態效果時會略過影片。</p></details>
+      <details><summary>查看狀態、出招紀錄與暫停</summary>
+      <ul><li>長按怪獸或上方名牌查看 HP、能量與能力值，再點一下收起。看角色卡時對戰仍會進行。</li>
+      <li>長按「長按查看出招紀錄」約半秒，查看傷害、格擋及回血。最新一筆在最上方。</li>
+      <li>開啟操作說明或出招紀錄會暫停回血倒數和電腦出招。已發動的動畫仍會播完。按「關閉」繼續。</li>
+      <li>「音效・震動」可同時切換遊戲音效、影片聲音和裝置支援的震動。</li></ul></details>
+      <details><summary>三戰兩勝、再戰與續玩</summary>
+      <p>HP 歸零就輸掉該局。按「開始下一局」會保留比分和角色，雙方回滿血，能量歸零。先贏兩局就拿下系列賽。</p>
+      <p><b>再戰一局</b>　從 0 比 0 開始新的系列賽。雙人沿用原角色，單人重新抽電腦對手。「結束」會回到首頁。</p>
+      <p><b>中途離開</b>　選「回首頁」可保留未完賽進度。重新開啟遊戲時會先看到模式選單，按「繼續上一場」即可續玩。按「重新開局」或選角後按「開始對戰」會取代原進度。</p>
+      <p>進度和戰績保存在目前的瀏覽器。首頁可看勝率、最近 10 場系列賽，或匯出 JSON、CSV。單人和雙人的連勝分開計算。</p></details>
     </div>
   </div>
 </div>
@@ -1434,7 +1422,7 @@ document.addEventListener("keydown", e => {
   else if ("jkl".includes(k) && k.length === 1 && mode === "pvp") sideInput(2, MOVES["jkl".indexOf(k)]);   // P2：J／K／L
 });
 $("exportClose").onclick = () => { $("exportModal").hidden = true; };
-$("helpBtn").onclick = () => { $("helpModal").hidden = false; $("helpClose").focus(); };
+$("helpBtn").onclick = () => { $("helpModal").hidden = false; document.querySelector(".help").scrollTop=0; $("helpClose").focus(); };
 $("helpClose").onclick = () => { $("helpModal").hidden = true; $("helpBtn").focus(); };
 $("helpModal").addEventListener("click", e => { if (e.target.id === "helpModal") $("helpModal").hidden = true; });
 $("exportModal").addEventListener("click", e => { if (e.target.id === "exportModal") $("exportModal").hidden = true; });
