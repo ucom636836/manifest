@@ -535,7 +535,7 @@ dialog::backdrop{background:#020811cc}
       <ul>
         <li>比分列顯示「目前連勝：P1（2 連勝）」和最高連勝。單人和雙人的連勝分開計算；各怪獸勝率與最近 10 場紀錄兩種模式一起統計。</li>
         <li>「音效・震動」可以開關聲音和手機震動（iPhone 不支援網頁震動）。</li>
-        <li>進度和戰績自動存在這台裝置上，重新整理或關掉再打開都會接著玩。</li>
+        <li>進度和戰績自動存在這台裝置上，重新開啟會先顯示模式選單，按「繼續上一場」即可接著玩。</li>
         <li>遊戲不使用離線快取，每次打開都是最新版本，<b>需要網路</b>。可以用瀏覽器的「加到主畫面」當成 App 開啟。</li>
       </ul>
     </div>
@@ -931,7 +931,6 @@ function goto(p, push = true) {
 }
 function renderPage() {
   document.querySelectorAll("[data-go]").forEach(b => { b.classList.toggle("on", b.dataset.go === page); if (b.dataset.go === "battle") b.disabled = !state; });
-  $("pveBtn").classList.toggle("on", mode === "pve"); $("pvpBtn").classList.toggle("on", mode === "pvp");
   const rec = m => { const r = records[m]; return `最高連勝 ${r.best}${r.streak > 0 ? ` · 目前連勝 ${r.side === 1 ? "P1" : m === "pve" ? "電腦" : "P2"}（${r.streak} 連勝）` : ""}`; };
   $("recPve").textContent = rec("pve"); $("recPvp").textContent = rec("pvp");
   const cb = $("continueBtn"), live = state && !state.seriesOver;
@@ -1283,7 +1282,6 @@ function boot(data) {
     if (d.monsterStats) stats = { ...defStats(), ...d.monsterStats };
     if (Array.isArray(d.history)) history = d.history.slice(0, 10);
     const pf = d.prefs || {};
-    if (PAGES[pf.page]) page = pf.page;
     pickTarget = pf.pickTarget === 2 ? 2 : 1; noMirror = !!pf.noMirror; raceGuarded = !!pf.raceGuarded; onlyFlipped = !!pf.onlyFlipped;
     if (["all","heavy","control","armor"].includes(pf.roleFilter)) roleFilter = pf.roleFilter;
     if (ROSTER.some(m => m.id === d.p1)) p1Select.value = d.p1;
@@ -1294,8 +1292,7 @@ function boot(data) {
     state = s; if (!state.mode) state.mode = mode;
     if(state.turn!==2) state.turn=1;
   } else state = null;
-  const h = location.hash.slice(1);
-  goto(PAGES[h] ? h : page, false);
+  goto("mode", false);
   try { window.history.replaceState({ page }, "", "#" + page); } catch (_) {}
 }
 window.claude?.hot?.snapshot?.(snapshot);
